@@ -49,7 +49,7 @@ export function ProductImageGallery({ slug, name }: Props) {
       pointerId = e.pointerId;
       decided  = false;
       dragging = false;
-      el.setPointerCapture(e.pointerId);
+      el!.setPointerCapture(e.pointerId);
     }
 
     function onMove(e: PointerEvent) {
@@ -62,7 +62,7 @@ export function ProductImageGallery({ slug, name }: Props) {
         if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
         if (Math.abs(dy) > Math.abs(dx)) {
           // Vertical — release capture and let browser scroll
-          el.releasePointerCapture(e.pointerId);
+          el!.releasePointerCapture(e.pointerId);
           decided = true;
           return;
         }
