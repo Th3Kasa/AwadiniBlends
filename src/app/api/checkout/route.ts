@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sql } from "@/lib/db";
 import { CheckoutSchema } from "@/lib/schemas";
 import { getSquareClient, squareLocationId } from "@/lib/square";
 import { getShippingCost } from "@/lib/shipping";
@@ -197,6 +198,28 @@ export async function POST(request: NextRequest) {
       { error: "Payment processing failed" },
       { status: 402 }
     );
+  }
+
+  // Save order to database for analytics
+  try {
+    await sql`
+      INSERT INTO orders (
+        payment_id, payment_method, customer_name, customer_email,
+        customer_phone, address_line1, address_line2, city, state, postcode,
+        items, subtotal_cents, shipping_cents, fee_cents, total_cents
+      ) VALUES (
+        ${payment.id},
+        ${isPayPal ? "paypal" : "square"},
+        ${customer.name}, ${customer.email}, ${customer.phone ?? null},
+        ${customer.addressLine1}, ${customer.addressLine2 ?? null},
+        ${customer.city}, ${customer.state}, ${customer.postcode},
+        ${JSON.stringify(lineItems)},
+        ${totalCents}, ${shippingCents}, ${serviceFeeCents}, ${grandTotalCents}
+      )
+      ON CONFLICT (payment_id) DO NOTHING
+    `;
+  } catch (dbErr) {
+    console.error("Failed to save order to DB (non-critical):", dbErr);
   }
 
   // 5. Add customer to Brevo email list (non-blocking)

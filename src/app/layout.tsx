@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { PageViewTracker } from "@/components/analytics/PageViewTracker";
 
 const SITE_URL = "https://awadini.vercel.app";
 
@@ -177,6 +178,7 @@ export default function RootLayout({
         <main className="min-h-screen">{children}</main>
         <Footer />
         <CartDrawer />
+        <PageViewTracker />
         <SpeedInsights />
       </body>
     </html>
