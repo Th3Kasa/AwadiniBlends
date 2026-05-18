@@ -290,7 +290,7 @@ export function SquarePaymentForm({ onTokenReceived, isSubmitting, totalAmount }
     if (window.paypal) {
       renderPayPal();
     } else {
-      const existing = document.getElementById("paypal-sdk");
+      const existing = document.getElementById("paypal-sdk") as HTMLScriptElement | null;
       if (existing) {
         existing.addEventListener("load", () => renderPayPal(), { once: true });
       } else {
