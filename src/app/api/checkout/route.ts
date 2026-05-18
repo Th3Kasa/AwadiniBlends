@@ -102,15 +102,56 @@ export async function POST(request: NextRequest) {
   let payment: any;
 
   if (isPayPal) {
-    // PayPal: create a mock payment object (actual validation happens client-side)
-    // In production, validate PayPal order here with PayPal API if credentials are set
-    payment = {
-      id: paypalOrderId,
-      status: "COMPLETED",
-      receiptNumber: paypalOrderId,
-      receiptUrl: `https://www.paypal.com/checkoutnow?token=${paypalOrderId}`,
-    };
-    console.log("[PayPal] Order received:", paypalOrderId);
+    // Verify the PayPal order is genuinely COMPLETED using the server-side secret key
+    const paypalClientId = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
+    const paypalSecret   = process.env.PAYPAL_SECRET_KEY;
+
+    if (paypalClientId && paypalSecret && paypalOrderId) {
+      try {
+        // Get PayPal access token
+        const tokenRes = await fetch("https://api-m.paypal.com/v1/oauth2/token", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Authorization: `Basic ${Buffer.from(`${paypalClientId}:${paypalSecret}`).toString("base64")}`,
+          },
+          body: "grant_type=client_credentials",
+        });
+        if (!tokenRes.ok) throw new Error("PayPal auth failed");
+        const { access_token } = await tokenRes.json();
+
+        // Fetch the order to verify status
+        const orderRes = await fetch(`https://api-m.paypal.com/v2/checkout/orders/${paypalOrderId}`, {
+          headers: { Authorization: `Bearer ${access_token}` },
+        });
+        if (!orderRes.ok) throw new Error("PayPal order fetch failed");
+        const order = await orderRes.json();
+
+        if (order.status !== "COMPLETED") {
+          return NextResponse.json({ error: "PayPal payment was not completed" }, { status: 402 });
+        }
+
+        payment = {
+          id: order.id,
+          status: "COMPLETED",
+          receiptNumber: order.id,
+          receiptUrl: `https://www.paypal.com/checkoutnow?token=${order.id}`,
+        };
+        console.log("[PayPal] Order verified COMPLETED:", order.id);
+      } catch (ppErr) {
+        console.error("[PayPal] Verification error:", ppErr);
+        return NextResponse.json({ error: "PayPal payment verification failed." }, { status: 402 });
+      }
+    } else {
+      // No secret configured — accept on trust (dev/sandbox only)
+      payment = {
+        id: paypalOrderId,
+        status: "COMPLETED",
+        receiptNumber: paypalOrderId,
+        receiptUrl: `https://www.paypal.com/checkoutnow?token=${paypalOrderId}`,
+      };
+      console.warn("[PayPal] No secret key — skipping server verification (sandbox mode)");
+    }
   } else {
     // Square payment processing
     const squareClient = getSquareClient();

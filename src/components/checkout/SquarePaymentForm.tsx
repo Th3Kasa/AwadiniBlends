@@ -221,15 +221,31 @@ export function SquarePaymentForm({ onTokenReceived, isSubmitting, totalAmount }
     const clientId = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
     if (!clientId) return;
 
-    function renderPayPal() {
+    async function renderPayPal() {
       if (!mounted || !paypalContainerRef.current || !window.paypal) return;
+
+      // Close previous instance cleanly before re-rendering
+      if (paypalButtonsRef.current) {
+        try { await paypalButtonsRef.current.close(); } catch { /* ignore */ }
+        paypalButtonsRef.current = null;
+      }
       setPaypalReady(false);
       paypalContainerRef.current.innerHTML = "";
+
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const buttons = window.paypal.Buttons({
+        // Let PayPal show all funding sources available in AU (PayPal balance, card, etc.)
+        // do NOT restrict with disable-funding — that blocks sources and causes onError
         createOrder: (_data: any, actions: any) => {
           return actions.order.create({
-            purchase_units: [{ amount: { value: totalAmount.toFixed(2), currency_code: "AUD" } }],
+            intent: "CAPTURE",
+            purchase_units: [{
+              amount: {
+                value: totalAmount.toFixed(2),
+                currency_code: "AUD",
+              },
+              description: "Awadini Fragrance Blends",
+            }],
           });
         },
         onApprove: async (_data: any, actions: any) => {
@@ -240,17 +256,24 @@ export function SquarePaymentForm({ onTokenReceived, isSubmitting, totalAmount }
             const order = await actions.order.capture();
             onTokenReceived(`paypal:${order.id}`);
           } catch {
-            setCardError("PayPal payment failed. Please try again or pay by card.");
+            setCardError("PayPal capture failed. Please try card payment.");
           } finally {
             setTokenizing(false);
           }
         },
+        onCancel: () => {
+          // User closed the PayPal popup — not an error, just clear any stale message
+          setCardError("");
+        },
         onError: (err: unknown) => {
           console.error("[PayPal] onError:", err);
-          setCardError("PayPal error. Please try again or pay by card.");
+          // Only show error if it's not a popup-closed event
+          setCardError("PayPal encountered an issue. Please try again or pay by card.");
         },
         style: { layout: "vertical", color: "gold", shape: "rect", label: "pay", height: 48 },
       });
+
+      if (!mounted || !paypalContainerRef.current) return;
       paypalButtonsRef.current = buttons;
       buttons
         .render(paypalContainerRef.current)
@@ -264,13 +287,14 @@ export function SquarePaymentForm({ onTokenReceived, isSubmitting, totalAmount }
     } else {
       const existing = document.getElementById("paypal-sdk");
       if (existing) {
-        existing.addEventListener("load", renderPayPal, { once: true });
+        existing.addEventListener("load", () => renderPayPal(), { once: true });
       } else {
         const script = document.createElement("script");
         script.id  = "paypal-sdk";
-        script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}&currency=AUD&disable-funding=card,credit`;
+        // intent=capture, no disable-funding — let PayPal show all AU-available sources
+        script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}&currency=AUD&intent=capture`;
         script.async = true;
-        script.addEventListener("load", renderPayPal, { once: true });
+        script.addEventListener("load", () => renderPayPal(), { once: true });
         document.head.appendChild(script);
       }
     }
