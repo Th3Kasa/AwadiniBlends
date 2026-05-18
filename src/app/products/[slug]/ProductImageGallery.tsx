@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { getProductImages } from "@/lib/scent-images";
@@ -15,8 +15,15 @@ export function ProductImageGallery({ slug, name }: Props) {
   const images = getProductImages(slug);
 
   const [active, setActive] = useState(0);
-  const [direction, setDirection] = useState(0); // -1 = left, 1 = right
-  const touchStartX = useRef(0);
+  const [direction, setDirection] = useState(0);
+
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    setIsMobile(window.matchMedia("(max-width: 768px)").matches);
+  }, []);
+
+  const dragStartX = useRef<number | null>(null);
+  const isDragging = useRef(false);
 
   const navigate = (next: number) => {
     const clamped = (next + images.length) % images.length;
@@ -27,7 +34,28 @@ export function ProductImageGallery({ slug, name }: Props) {
   const variants = {
     enter: (dir: number) => ({ x: dir > 0 ? "100%" : "-100%", opacity: 0 }),
     center: { x: 0, opacity: 1 },
-    exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0 }),
+    exit:  (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0 }),
+  };
+
+  // Shared drag handlers (mouse + touch)
+  const onDragStart = (clientX: number) => {
+    dragStartX.current = clientX;
+    isDragging.current = false;
+  };
+
+  const onDragMove = (clientX: number) => {
+    if (dragStartX.current !== null && Math.abs(clientX - dragStartX.current) > 5) {
+      isDragging.current = true;
+    }
+  };
+
+  const onDragEnd = (clientX: number) => {
+    if (dragStartX.current === null) return;
+    const delta = clientX - dragStartX.current;
+    if (Math.abs(delta) > 40) {
+      navigate(delta < 0 ? active + 1 : active - 1);
+    }
+    dragStartX.current = null;
   };
 
   return (
@@ -35,13 +63,15 @@ export function ProductImageGallery({ slug, name }: Props) {
       {/* Main image */}
       <div
         className="relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-[#ede8df] to-[#e0d8cc] ring-1 ring-mahogany/8 cursor-grab active:cursor-grabbing select-none"
-        onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
-        onTouchEnd={(e) => {
-          const delta = e.changedTouches[0].clientX - touchStartX.current;
-          if (Math.abs(delta) > 40) {
-            navigate(delta < 0 ? active + 1 : active - 1);
-          }
-        }}
+        /* Touch */
+        onTouchStart={(e) => onDragStart(e.touches[0].clientX)}
+        onTouchMove={(e)  => onDragMove(e.touches[0].clientX)}
+        onTouchEnd={(e)   => onDragEnd(e.changedTouches[0].clientX)}
+        /* Mouse */
+        onMouseDown={(e)  => onDragStart(e.clientX)}
+        onMouseMove={(e)  => onDragMove(e.clientX)}
+        onMouseUp={(e)    => onDragEnd(e.clientX)}
+        onMouseLeave={(e) => { if (dragStartX.current !== null) onDragEnd(e.clientX); }}
       >
         <AnimatePresence initial={false} custom={direction} mode="popLayout">
           <motion.div
@@ -51,8 +81,11 @@ export function ProductImageGallery({ slug, name }: Props) {
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="absolute inset-0"
+            transition={isMobile
+              ? { type: "spring", stiffness: 500, damping: 38, mass: 0.6 }
+              : { type: "spring", stiffness: 380, damping: 32, mass: 0.8 }
+            }
+            className="absolute inset-0 pointer-events-none"
           >
             <Image
               src={images[active]}
@@ -70,7 +103,7 @@ export function ProductImageGallery({ slug, name }: Props) {
         {images.length > 1 && (
           <>
             <button
-              onClick={() => navigate(active - 1)}
+              onClick={(e) => { if (!isDragging.current) { e.stopPropagation(); navigate(active - 1); } }}
               className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm flex items-center justify-center text-mahogany/60 hover:bg-white/90 transition-all z-10"
               aria-label="Previous image"
             >
@@ -79,7 +112,7 @@ export function ProductImageGallery({ slug, name }: Props) {
               </svg>
             </button>
             <button
-              onClick={() => navigate(active + 1)}
+              onClick={(e) => { if (!isDragging.current) { e.stopPropagation(); navigate(active + 1); } }}
               className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm flex items-center justify-center text-mahogany/60 hover:bg-white/90 transition-all z-10"
               aria-label="Next image"
             >
