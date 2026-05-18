@@ -216,10 +216,15 @@ export function SquarePaymentForm({ onTokenReceived, isSubmitting, totalAmount }
   }, [totalAmount, cardReady]);
 
   // ── Effect 3: PayPal (independent of Square) ──────────────────────────────
+  // NOTE: PayPal button is currently disabled — the merchant account is restricted
+  // (PAYEE_ACCOUNT_RESTRICTED). Re-enable by removing the early return once PayPal
+  // business verification is complete.
   useEffect(() => {
     let mounted = true;
     const clientId = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
     if (!clientId) return;
+    // Account restricted — hide PayPal until verification is complete
+    return () => { mounted = false; };
 
     async function renderPayPal() {
       if (!mounted || !paypalContainerRef.current || !window.paypal) return;
