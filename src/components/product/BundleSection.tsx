@@ -47,9 +47,9 @@ const BUNDLES = [
 ];
 
 const BUNDLE_IMAGES: Record<string, string> = {
-  duo:        "/images/bundles/duo.jpg",
-  collection: "/images/bundles/collection.jpg",
-  trio:       "/images/bundles/trio.jpg",
+  duo:        "/images/bundles/duo.jpeg",
+  collection: "/images/bundles/collection.jpeg",
+  trio:       "/images/bundles/trio.jpeg",
 };
 
 type Slots = Record<string, (string | "")[]>;

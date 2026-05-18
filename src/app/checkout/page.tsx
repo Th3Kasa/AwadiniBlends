@@ -450,7 +450,7 @@ export default function CheckoutPage() {
                 {totalQty >= 2 && (
                   <li className="flex gap-3 items-start">
                     <div className="relative w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 border border-gold/20">
-                      <Image src="/images/bundles/surprise.jpg" alt="Complimentary surprise scent" fill className="object-cover" sizes="56px" />
+                      <Image src="/images/bundles/surprise.jpeg" alt="Complimentary surprise scent" fill className="object-cover" sizes="56px" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-mahogany font-medium">Complimentary Surprise Scent</p>
