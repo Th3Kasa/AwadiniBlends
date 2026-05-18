@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { BLUR_URL } from "@/lib/blur-placeholder";
 
 interface AnimatedMarqueeHeroProps {
   tagline:     string;
@@ -120,6 +121,9 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
                 fill
                 sizes="(max-width: 640px) 33vw, (max-width: 1024px) 20vw, 15vw"
                 className="object-cover"
+                placeholder="blur"
+                blurDataURL={BLUR_URL}
+                priority={index < 4}
               />
             </div>
           ))}

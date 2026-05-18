@@ -10,6 +10,7 @@ import type { AddressSuggestion } from "@/components/checkout/AddressAutocomplet
 import { formatCurrency, getBundleUnitPrice, calculateServiceFee } from "@/lib/utils";
 import { GlassCheckoutCard } from "@/components/ui/glass-checkout-card";
 import { getProductImages } from "@/lib/scent-images";
+import { BLUR_URL } from "@/lib/blur-placeholder";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -412,7 +413,7 @@ export default function CheckoutPage() {
                   return (
                     <li key={item.scent.slug} className="flex gap-3 items-start">
                       <div className="relative w-14 h-14 rounded-lg overflow-hidden bg-smoke flex-shrink-0 border border-mahogany/10">
-                        <Image src={mainImage} alt={item.scent.name} fill className="object-cover" sizes="56px" />
+                        <Image src={mainImage} alt={item.scent.name} fill className="object-cover" sizes="56px" placeholder="blur" blurDataURL={BLUR_URL} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-mahogany font-medium truncate">{item.scent.name}</p>
@@ -450,7 +451,7 @@ export default function CheckoutPage() {
                 {totalQty >= 2 && (
                   <li className="flex gap-3 items-start">
                     <div className="relative w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 border border-gold/20">
-                      <Image src="/images/bundles/surprise.jpeg" alt="Complimentary surprise scent" fill className="object-cover" sizes="56px" />
+                      <Image src="/images/bundles/surprise.jpeg" alt="Complimentary surprise scent" fill className="object-cover" sizes="56px" placeholder="blur" blurDataURL={BLUR_URL} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-mahogany font-medium">Complimentary Surprise Scent</p>

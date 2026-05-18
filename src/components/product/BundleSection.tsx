@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { useCartStore } from "@/store/cart";
 import { formatCurrency } from "@/lib/utils";
 import scentsData from "@/data/scents.json";
+import { BLUR_URL } from "@/lib/blur-placeholder";
 import type { Scent } from "@/types";
 
 const allScents = scentsData as Scent[];
@@ -159,6 +160,9 @@ export function BundleSection({ preselectedSlug }: { preselectedSlug?: string } 
                     fill
                     className="object-cover"
                     sizes="(max-width: 768px) 100vw, 33vw"
+                    placeholder="blur"
+                    blurDataURL={BLUR_URL}
+                    priority={i === 0}
                   />
                 </div>
 

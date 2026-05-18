@@ -8,6 +8,7 @@ import { formatCurrency } from "@/lib/utils";
 import { getProductImages } from "@/lib/scent-images";
 import { StarRating } from "@/components/reviews/StarRating";
 import type { RatingSummary } from "@/lib/reviews";
+import { BLUR_URL } from "@/lib/blur-placeholder";
 
 interface ProductCardProps {
   scent: Scent;
@@ -77,6 +78,9 @@ export function ProductCard({ scent, index, avgRating }: ProductCardProps) {
               fill
               className="object-cover transition-transform duration-700 group-hover:scale-105"
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 25vw"
+              placeholder="blur"
+              blurDataURL={BLUR_URL}
+              priority
             />
           </div>
 

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { getProductImages } from "@/lib/scent-images";
+import { BLUR_URL } from "@/lib/blur-placeholder";
 
 interface Props {
   slug: string;
@@ -60,6 +61,8 @@ export function ProductImageGallery({ slug, name }: Props) {
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"
               priority
+              placeholder="blur"
+              blurDataURL={BLUR_URL}
             />
           </motion.div>
         </AnimatePresence>
@@ -120,6 +123,8 @@ export function ProductImageGallery({ slug, name }: Props) {
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 33vw, 17vw"
+              placeholder="blur"
+              blurDataURL={BLUR_URL}
             />
           </button>
         ))}

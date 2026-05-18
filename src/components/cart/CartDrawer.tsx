@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useCartStore } from "@/store/cart";
 import { formatCurrency, getBundleUnitPrice } from "@/lib/utils";
 import { getProductImages } from "@/lib/scent-images";
+import { BLUR_URL } from "@/lib/blur-placeholder";
 
 // Bundle tier labels shown in the drawer header badge
 function getBundleLabel(totalQty: number): { label: string; colour: string } | null {
@@ -128,7 +129,7 @@ export function CartDrawer() {
                         className="flex gap-4 pb-5 border-b border-mahogany/10 last:border-0">
                         <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-smoke flex-shrink-0">
                           <Image src={getProductImages(item.scent.slug)[0]} alt={item.scent.name}
-                            fill className="object-cover" sizes="80px" />
+                            fill className="object-cover" sizes="80px" placeholder="blur" blurDataURL={BLUR_URL} />
                         </div>
 
                         <div className="flex-1 min-w-0">
