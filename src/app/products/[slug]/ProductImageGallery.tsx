@@ -12,34 +12,111 @@ interface Props {
 }
 
 export function ProductImageGallery({ slug, name }: Props) {
-  const images = getProductImages(slug);
+  const images      = getProductImages(slug);
+  const [active, setActive] = useState(0);
+  const containerRef        = useRef<HTMLDivElement>(null);
+  const x                   = useMotionValue(0);
 
-  const [active, setActive]   = useState(0);
-  const [width, setWidth]     = useState(0);
-  const containerRef          = useRef<HTMLDivElement>(null);
-  const x                     = useMotionValue(0);
-  // Track x at drag-start so we can compute real-time offset
-  const dragStartX            = useRef(0);
+  // Keep active in a ref so pointer-event closures always see the latest value
+  const activeRef   = useRef(0);
+  activeRef.current = active;
 
-  useEffect(() => {
-    const measure = () => {
-      if (containerRef.current) setWidth(containerRef.current.offsetWidth);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
+  const getW = () => containerRef.current?.offsetWidth ?? 0;
 
   const snapTo = (index: number) => {
-    const clamped = Math.max(0, Math.min(index, images.length - 1));
-    setActive(clamped);
-    animate(x, -clamped * width, {
-      type: "spring",
-      stiffness: 400,
-      damping: 40,
-      mass: 0.8,
-    });
+    const i = Math.max(0, Math.min(index, images.length - 1));
+    setActive(i);
+    animate(x, -i * getW(), { type: "spring", stiffness: 420, damping: 42 });
   };
+
+  // Pointer Events handler — works on mouse AND touch, captures pointer so
+  // fast drags that leave the element still track correctly.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    let startX    = 0;
+    let startY    = 0;
+    let startVal  = 0;
+    let pointerId = -1;
+    let decided   = false; // true once we know horizontal vs vertical
+    let dragging  = false;
+
+    function onDown(e: PointerEvent) {
+      startX   = e.clientX;
+      startY   = e.clientY;
+      startVal = x.get();
+      pointerId = e.pointerId;
+      decided  = false;
+      dragging = false;
+      el.setPointerCapture(e.pointerId);
+    }
+
+    function onMove(e: PointerEvent) {
+      if (e.pointerId !== pointerId) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      // Decide horizontal vs vertical on the first meaningful movement
+      if (!decided) {
+        if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          // Vertical — release capture and let browser scroll
+          el.releasePointerCapture(e.pointerId);
+          decided = true;
+          return;
+        }
+        decided  = true;
+        dragging = true;
+      }
+
+      if (!dragging) return;
+      e.preventDefault();
+
+      const w      = getW();
+      const maxLeft = -(images.length - 1) * w;
+      // Slight resistance past the edges
+      let newX = startVal + dx;
+      if (newX > 0)        newX = newX * 0.2;
+      if (newX < maxLeft)  newX = maxLeft + (newX - maxLeft) * 0.2;
+      x.set(newX);
+    }
+
+    function onUp(e: PointerEvent) {
+      if (e.pointerId !== pointerId || !dragging) return;
+      dragging = false;
+      const dx = e.clientX - startX;
+      if      (dx < -40) snapTo(activeRef.current + 1);
+      else if (dx >  40) snapTo(activeRef.current - 1);
+      else               snapTo(activeRef.current);
+    }
+
+    function onCancel() {
+      dragging = false;
+      snapTo(activeRef.current);
+    }
+
+    el.addEventListener("pointerdown",   onDown,   { passive: true });
+    el.addEventListener("pointermove",   onMove,   { passive: false });
+    el.addEventListener("pointerup",     onUp,     { passive: true });
+    el.addEventListener("pointercancel", onCancel, { passive: true });
+
+    return () => {
+      el.removeEventListener("pointerdown",   onDown);
+      el.removeEventListener("pointermove",   onMove);
+      el.removeEventListener("pointerup",     onUp);
+      el.removeEventListener("pointercancel", onCancel);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [images.length]);
+
+  // Re-snap when window resizes so x stays in sync
+  useEffect(() => {
+    const onResize = () => snapTo(activeRef.current);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="flex flex-col gap-3">
@@ -47,33 +124,17 @@ export function ProductImageGallery({ slug, name }: Props) {
       <div
         ref={containerRef}
         className="relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-[#ede8df] to-[#e0d8cc] ring-1 ring-mahogany/8 select-none cursor-grab active:cursor-grabbing"
-        /* Prevent native browser image drag */
-        onDragStart={(e) => e.preventDefault()}
       >
-        {/* Strip of ALL images — drags as one unit */}
+        {/* Horizontal strip — x driven by useMotionValue */}
         <motion.div
-          className="flex h-full touch-pan-y"
-          style={{ x, width: width ? `${images.length * width}px` : "100%" }}
-          drag="x"
-          dragConstraints={{
-            left:  width ? -(images.length - 1) * width : 0,
-            right: 0,
-          }}
-          dragElastic={0.08}
-          dragMomentum={false}
-          onDragStart={() => { dragStartX.current = x.get(); }}
-          onDragEnd={() => {
-            const delta = x.get() - dragStartX.current;
-            if      (delta < -40) snapTo(active + 1);
-            else if (delta >  40) snapTo(active - 1);
-            else                  snapTo(active);       // snap back if < threshold
-          }}
+          className="flex h-full"
+          style={{ x, width: `${images.length * 100}%` }}
         >
           {images.map((src, i) => (
             <div
               key={src}
-              className="relative h-full flex-shrink-0"
-              style={{ width: width ? `${width}px` : "100%" }}
+              className="relative h-full"
+              style={{ width: `${100 / images.length}%` }}
             >
               <Image
                 src={src}
