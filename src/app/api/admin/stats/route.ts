@@ -12,6 +12,38 @@ export async function GET(req: NextRequest) {
   const monthAgo = new Date(now.getTime() - 30 * 86400000).toISOString();
   const yearAgo  = new Date(now.getTime() - 365* 86400000).toISOString();
 
+  // Auto-create tables if they don't exist yet (idempotent)
+  await sql`
+    CREATE TABLE IF NOT EXISTS page_views (
+      id         BIGSERIAL PRIMARY KEY,
+      path       TEXT NOT NULL,
+      session_id TEXT NOT NULL,
+      referrer   TEXT,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS orders (
+      id              BIGSERIAL PRIMARY KEY,
+      payment_id      TEXT UNIQUE NOT NULL,
+      payment_method  TEXT NOT NULL,
+      customer_name   TEXT,
+      customer_email  TEXT,
+      customer_phone  TEXT,
+      address_line1   TEXT,
+      address_line2   TEXT,
+      city            TEXT,
+      state           TEXT,
+      postcode        TEXT,
+      items           JSONB,
+      subtotal_cents  INT,
+      shipping_cents  INT,
+      fee_cents       INT,
+      total_cents     INT,
+      created_at      TIMESTAMPTZ DEFAULT NOW()
+    )
+  `;
+
   const [
     trafficAll, trafficDay, trafficWeek, trafficMonth, trafficYear,
     trafficLive,

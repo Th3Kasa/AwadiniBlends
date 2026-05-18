@@ -118,21 +118,27 @@ export default function AdminPage() {
 
   async function fetchStats(k: string) {
     setLoading(true);
-    const res = await fetch("/api/admin/stats", {
-      headers: { "x-admin-secret": k },
-    });
-    if (res.status === 401) {
+    try {
+      const res = await fetch("/api/admin/stats", {
+        headers: { "x-admin-secret": k },
+      });
+      if (res.status === 401) {
+        setWrongPw(true);
+        sessionStorage.removeItem("aw_admin_key");
+        return;
+      }
+      const data = await res.json();
+      setStats(data);
+      setAuthed(true);
+      setLastUpdated(new Date());
+      sessionStorage.setItem("aw_admin_key", k);
+    } catch (err) {
+      console.error("[Admin] fetchStats error:", err);
       setWrongPw(true);
       sessionStorage.removeItem("aw_admin_key");
+    } finally {
       setLoading(false);
-      return;
     }
-    const data = await res.json();
-    setStats(data);
-    setAuthed(true);
-    setLastUpdated(new Date());
-    sessionStorage.setItem("aw_admin_key", k);
-    setLoading(false);
   }
 
   function handleLogin(e: React.FormEvent) {

@@ -339,11 +339,12 @@ export function SquarePaymentForm({ onTokenReceived, isSubmitting, totalAmount }
           Google Pay and PayPal SDK buttons are rendered but hidden.
           Custom buttons trigger the SDK payments.
       ── */}
+      {/* Hidden Google Pay SDK container — must always be in DOM so attach() can target it */}
+      <div ref={googlePayRef} style={{ display: "none" }} />
+
       {/* ── Google Pay — custom styled button (tokenize() is a programmatic call, not a popup) ── */}
       {googlePayReady && (
         <div className="mb-3">
-          {/* Hidden SDK container — Google Pay uses tokenize(), not a popup, so custom button is safe */}
-          <div ref={googlePayRef} style={{ display: "none" }} />
           <button
             type="button"
             onClick={async () => {
