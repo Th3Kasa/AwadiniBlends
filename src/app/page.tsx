@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hero } from "@/components/home/Hero";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { BundleSection } from "@/components/product/BundleSection";
+import { LookbookSection } from "@/components/home/LookbookSection";
 import scents from "@/data/scents.json";
 import type { Scent } from "@/types";
 import { getAllProductRatings } from "@/lib/reviews";
@@ -39,6 +40,7 @@ export default async function HomePage() {
       <Hero />
       <ProductGrid scents={scents as Scent[]} ratings={ratings} />
       <BundleSection />
+      <LookbookSection />
     </>
   );
 }
