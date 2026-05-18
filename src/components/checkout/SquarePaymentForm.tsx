@@ -291,9 +291,8 @@ export function SquarePaymentForm({ onTokenReceived, isSubmitting, totalAmount }
       renderPayPal();
     } else {
       const existing = document.getElementById("paypal-sdk") as HTMLScriptElement | null;
-      if (existing) {
-        existing.addEventListener("load", () => renderPayPal(), { once: true });
-      } else {
+      existing?.addEventListener("load", () => renderPayPal(), { once: true });
+      if (!existing) {
         const script = document.createElement("script");
         script.id  = "paypal-sdk";
         // intent=capture, no disable-funding — let PayPal show all AU-available sources
