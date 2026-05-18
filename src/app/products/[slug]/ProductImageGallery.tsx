@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, useMotionValue, animate } from "framer-motion";
 import { getProductImages } from "@/lib/scent-images";
 import { BLUR_URL } from "@/lib/blur-placeholder";
 
@@ -14,72 +14,89 @@ interface Props {
 export function ProductImageGallery({ slug, name }: Props) {
   const images = getProductImages(slug);
 
-  const [active, setActive] = useState(0);
-  const [direction, setDirection] = useState(0);
+  const [active, setActive]   = useState(0);
+  const [width, setWidth]     = useState(0);
+  const containerRef          = useRef<HTMLDivElement>(null);
+  const x                     = useMotionValue(0);
+  // Track x at drag-start so we can compute real-time offset
+  const dragStartX            = useRef(0);
 
-  const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
-    setIsMobile(window.matchMedia("(max-width: 768px)").matches);
+    const measure = () => {
+      if (containerRef.current) setWidth(containerRef.current.offsetWidth);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
   }, []);
 
-  const navigate = (next: number) => {
-    const clamped = (next + images.length) % images.length;
-    setDirection(next > active || (active === images.length - 1 && next === 0) ? 1 : -1);
+  const snapTo = (index: number) => {
+    const clamped = Math.max(0, Math.min(index, images.length - 1));
     setActive(clamped);
+    animate(x, -clamped * width, {
+      type: "spring",
+      stiffness: 400,
+      damping: 40,
+      mass: 0.8,
+    });
   };
-
-  const variants = {
-    enter: (dir: number) => ({ x: dir > 0 ? "100%" : "-100%", opacity: 0 }),
-    center: { x: 0, opacity: 1 },
-    exit:  (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0 }),
-  };
-
-  const spring = isMobile
-    ? { type: "spring" as const, stiffness: 500, damping: 38, mass: 0.6 }
-    : { type: "spring" as const, stiffness: 380, damping: 32, mass: 0.8 };
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Main image */}
-      <div className="relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-[#ede8df] to-[#e0d8cc] ring-1 ring-mahogany/8 select-none cursor-grab active:cursor-grabbing">
-        <AnimatePresence initial={false} custom={direction} mode="popLayout">
-          <motion.div
-            key={active}
-            custom={direction}
-            variants={variants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={spring}
-            /* Framer Motion drag — handles mouse AND touch natively */
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.15}
-            dragMomentum={false}
-            onDragEnd={(_, info) => {
-              if (info.offset.x < -50)      navigate(active + 1);
-              else if (info.offset.x > 50)  navigate(active - 1);
-            }}
-            className="absolute inset-0"
-          >
-            <Image
-              src={images[active]}
-              alt={`${name} luxury car fragrance oil by Awadini`}
-              fill
-              className="object-cover pointer-events-none"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              priority
-              placeholder="blur"
-              blurDataURL={BLUR_URL}
-            />
-          </motion.div>
-        </AnimatePresence>
+      {/* Main carousel */}
+      <div
+        ref={containerRef}
+        className="relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-[#ede8df] to-[#e0d8cc] ring-1 ring-mahogany/8 select-none cursor-grab active:cursor-grabbing"
+        /* Prevent native browser image drag */
+        onDragStart={(e) => e.preventDefault()}
+      >
+        {/* Strip of ALL images — drags as one unit */}
+        <motion.div
+          className="flex h-full touch-pan-y"
+          style={{ x, width: width ? `${images.length * width}px` : "100%" }}
+          drag="x"
+          dragConstraints={{
+            left:  width ? -(images.length - 1) * width : 0,
+            right: 0,
+          }}
+          dragElastic={0.08}
+          dragMomentum={false}
+          onDragStart={() => { dragStartX.current = x.get(); }}
+          onDragEnd={() => {
+            const delta = x.get() - dragStartX.current;
+            if      (delta < -40) snapTo(active + 1);
+            else if (delta >  40) snapTo(active - 1);
+            else                  snapTo(active);       // snap back if < threshold
+          }}
+        >
+          {images.map((src, i) => (
+            <div
+              key={src}
+              className="relative h-full flex-shrink-0"
+              style={{ width: width ? `${width}px` : "100%" }}
+            >
+              <Image
+                src={src}
+                alt={i === 0 ? `${name} luxury car fragrance oil by Awadini` : `${name} view ${i + 1}`}
+                fill
+                className="object-cover pointer-events-none"
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                priority={i === 0}
+                placeholder="blur"
+                blurDataURL={BLUR_URL}
+                draggable={false}
+              />
+            </div>
+          ))}
+        </motion.div>
 
+        {/* Arrow buttons */}
         {images.length > 1 && (
           <>
             <button
-              onClick={() => navigate(active - 1)}
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm flex items-center justify-center text-mahogany/60 hover:bg-white/90 transition-all z-10"
+              onClick={() => snapTo(active - 1)}
+              disabled={active === 0}
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm flex items-center justify-center text-mahogany/60 hover:bg-white/90 disabled:opacity-30 transition-all z-10"
               aria-label="Previous image"
             >
               <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
@@ -87,8 +104,9 @@ export function ProductImageGallery({ slug, name }: Props) {
               </svg>
             </button>
             <button
-              onClick={() => navigate(active + 1)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm flex items-center justify-center text-mahogany/60 hover:bg-white/90 transition-all z-10"
+              onClick={() => snapTo(active + 1)}
+              disabled={active === images.length - 1}
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm flex items-center justify-center text-mahogany/60 hover:bg-white/90 disabled:opacity-30 transition-all z-10"
               aria-label="Next image"
             >
               <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
@@ -101,9 +119,9 @@ export function ProductImageGallery({ slug, name }: Props) {
               {images.map((_, i) => (
                 <button
                   key={i}
-                  onClick={() => navigate(i)}
-                  className={`w-1.5 h-1.5 rounded-full transition-all duration-200 ${
-                    i === active ? "bg-gold w-4" : "bg-white/60"
+                  onClick={() => snapTo(i)}
+                  className={`h-1.5 rounded-full transition-all duration-200 ${
+                    i === active ? "bg-gold w-4" : "bg-white/60 w-1.5"
                   }`}
                   aria-label={`View image ${i + 1}`}
                 />
@@ -118,11 +136,9 @@ export function ProductImageGallery({ slug, name }: Props) {
         {images.map((src, i) => (
           <button
             key={src}
-            onClick={() => navigate(i)}
+            onClick={() => snapTo(i)}
             className={`relative aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-[#ede8df] to-[#e0d8cc] ring-1 transition-all duration-200 ${
-              active === i
-                ? "ring-gold ring-2"
-                : "ring-mahogany/8 hover:ring-mahogany/20"
+              active === i ? "ring-gold ring-2" : "ring-mahogany/8 hover:ring-mahogany/20"
             }`}
           >
             <Image
@@ -133,6 +149,7 @@ export function ProductImageGallery({ slug, name }: Props) {
               sizes="(max-width: 1024px) 33vw, 17vw"
               placeholder="blur"
               blurDataURL={BLUR_URL}
+              draggable={false}
             />
           </button>
         ))}

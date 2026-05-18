@@ -105,8 +105,8 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
         <motion.div
           className="flex gap-4 sm:gap-6"
           animate={{
-            x: ["-100%", "0%"],
-            transition: { ease: "linear", duration: 60, repeat: Infinity },
+            x: ["0%", "-50%"],
+            transition: { ease: "linear", duration: 40, repeat: Infinity },
           }}
         >
           {duplicatedImages.map((src, index) => (
