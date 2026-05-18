@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useMotionValue, animate } from "framer-motion";
 import { getProductImages } from "@/lib/scent-images";
 import { BLUR_URL } from "@/lib/blur-placeholder";
 
@@ -12,129 +11,93 @@ interface Props {
 }
 
 export function ProductImageGallery({ slug, name }: Props) {
-  const images      = getProductImages(slug);
+  const images = getProductImages(slug);
   const [active, setActive] = useState(0);
-  const containerRef        = useRef<HTMLDivElement>(null);
-  const x                   = useMotionValue(0);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Keep active in a ref so pointer-event closures always see the latest value
-  const activeRef   = useRef(0);
-  activeRef.current = active;
+  // Mouse drag state
+  const isDragging = useRef(false);
+  const dragStartX = useRef(0);
+  const dragScrollLeft = useRef(0);
 
-  const getW = () => containerRef.current?.offsetWidth ?? 0;
-
-  const snapTo = (index: number) => {
+  const scrollTo = (index: number) => {
+    const el = containerRef.current;
+    if (!el) return;
     const i = Math.max(0, Math.min(index, images.length - 1));
-    setActive(i);
-    animate(x, -i * getW(), { type: "spring", stiffness: 420, damping: 42 });
+    el.scrollTo({ left: i * el.offsetWidth, behavior: "smooth" });
   };
 
-  // Pointer Events handler — works on mouse AND touch, captures pointer so
-  // fast drags that leave the element still track correctly.
+  // IntersectionObserver to track active slide
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const slides = Array.from(container.querySelectorAll<HTMLElement>("[data-slide]"));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const idx = slides.indexOf(entry.target as HTMLElement);
+            if (idx !== -1) setActive(idx);
+          }
+        }
+      },
+      { root: container, threshold: 0.5 }
+    );
+
+    slides.forEach((slide) => observer.observe(slide));
+    return () => observer.disconnect();
+  }, [images.length]);
+
+  // Desktop mouse drag
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
-    let startX    = 0;
-    let startY    = 0;
-    let startVal  = 0;
-    let pointerId = -1;
-    let decided   = false; // true once we know horizontal vs vertical
-    let dragging  = false;
+    const onMouseDown = (e: MouseEvent) => {
+      isDragging.current = true;
+      dragStartX.current = e.clientX;
+      dragScrollLeft.current = el.scrollLeft;
+      el.style.cursor = "grabbing";
+    };
 
-    function onDown(e: PointerEvent) {
-      startX   = e.clientX;
-      startY   = e.clientY;
-      startVal = x.get();
-      pointerId = e.pointerId;
-      decided  = false;
-      dragging = false;
-      el!.setPointerCapture(e.pointerId);
-    }
-
-    function onMove(e: PointerEvent) {
-      if (e.pointerId !== pointerId) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-
-      // Decide horizontal vs vertical on the first meaningful movement
-      if (!decided) {
-        if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
-        if (Math.abs(dy) > Math.abs(dx)) {
-          // Vertical — release capture and let browser scroll
-          el!.releasePointerCapture(e.pointerId);
-          decided = true;
-          return;
-        }
-        decided  = true;
-        dragging = true;
-      }
-
-      if (!dragging) return;
+    const onMouseMove = (e: MouseEvent) => {
+      if (!isDragging.current) return;
       e.preventDefault();
+      const dx = e.clientX - dragStartX.current;
+      el.scrollLeft = dragScrollLeft.current - dx;
+    };
 
-      const w      = getW();
-      const maxLeft = -(images.length - 1) * w;
-      // Slight resistance past the edges
-      let newX = startVal + dx;
-      if (newX > 0)        newX = newX * 0.2;
-      if (newX < maxLeft)  newX = maxLeft + (newX - maxLeft) * 0.2;
-      x.set(newX);
-    }
+    const onMouseUp = () => {
+      isDragging.current = false;
+      el.style.cursor = "";
+    };
 
-    function onUp(e: PointerEvent) {
-      if (e.pointerId !== pointerId || !dragging) return;
-      dragging = false;
-      const dx = e.clientX - startX;
-      if      (dx < -40) snapTo(activeRef.current + 1);
-      else if (dx >  40) snapTo(activeRef.current - 1);
-      else               snapTo(activeRef.current);
-    }
-
-    function onCancel() {
-      dragging = false;
-      snapTo(activeRef.current);
-    }
-
-    el.addEventListener("pointerdown",   onDown,   { passive: true });
-    el.addEventListener("pointermove",   onMove,   { passive: false });
-    el.addEventListener("pointerup",     onUp,     { passive: true });
-    el.addEventListener("pointercancel", onCancel, { passive: true });
+    el.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
 
     return () => {
-      el.removeEventListener("pointerdown",   onDown);
-      el.removeEventListener("pointermove",   onMove);
-      el.removeEventListener("pointerup",     onUp);
-      el.removeEventListener("pointercancel", onCancel);
+      el.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [images.length]);
-
-  // Re-snap when window resizes so x stays in sync
-  useEffect(() => {
-    const onResize = () => snapTo(activeRef.current);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <div className="flex flex-col gap-3">
       {/* Main carousel */}
-      <div
-        ref={containerRef}
-        className="relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-[#ede8df] to-[#e0d8cc] ring-1 ring-mahogany/8 select-none cursor-grab active:cursor-grabbing"
-      >
-        {/* Horizontal strip — x driven by useMotionValue */}
-        <motion.div
-          className="flex h-full"
-          style={{ x, width: `${images.length * 100}%` }}
+      <div className="relative aspect-square rounded-2xl">
+        <div
+          ref={containerRef}
+          className="relative aspect-square rounded-2xl overflow-x-auto snap-x snap-mandatory bg-gradient-to-br from-[#ede8df] to-[#e0d8cc] ring-1 ring-mahogany/8 select-none cursor-grab active:cursor-grabbing flex [&::-webkit-scrollbar]:hidden"
+          style={{ scrollbarWidth: "none", touchAction: "pan-x" }}
         >
           {images.map((src, i) => (
             <div
               key={src}
-              className="relative h-full"
-              style={{ width: `${100 / images.length}%` }}
+              data-slide
+              className="relative w-full h-full flex-shrink-0 snap-start"
             >
               <Image
                 src={src}
@@ -149,13 +112,13 @@ export function ProductImageGallery({ slug, name }: Props) {
               />
             </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Arrow buttons */}
         {images.length > 1 && (
           <>
             <button
-              onClick={() => snapTo(active - 1)}
+              onClick={() => scrollTo(active - 1)}
               disabled={active === 0}
               className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm flex items-center justify-center text-mahogany/60 hover:bg-white/90 disabled:opacity-30 transition-all z-10"
               aria-label="Previous image"
@@ -165,7 +128,7 @@ export function ProductImageGallery({ slug, name }: Props) {
               </svg>
             </button>
             <button
-              onClick={() => snapTo(active + 1)}
+              onClick={() => scrollTo(active + 1)}
               disabled={active === images.length - 1}
               className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm flex items-center justify-center text-mahogany/60 hover:bg-white/90 disabled:opacity-30 transition-all z-10"
               aria-label="Next image"
@@ -180,7 +143,7 @@ export function ProductImageGallery({ slug, name }: Props) {
               {images.map((_, i) => (
                 <button
                   key={i}
-                  onClick={() => snapTo(i)}
+                  onClick={() => scrollTo(i)}
                   className={`h-1.5 rounded-full transition-all duration-200 ${
                     i === active ? "bg-gold w-4" : "bg-white/60 w-1.5"
                   }`}
@@ -197,7 +160,7 @@ export function ProductImageGallery({ slug, name }: Props) {
         {images.map((src, i) => (
           <button
             key={src}
-            onClick={() => snapTo(i)}
+            onClick={() => scrollTo(i)}
             className={`relative aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-[#ede8df] to-[#e0d8cc] ring-1 transition-all duration-200 ${
               active === i ? "ring-gold ring-2" : "ring-mahogany/8 hover:ring-mahogany/20"
             }`}
