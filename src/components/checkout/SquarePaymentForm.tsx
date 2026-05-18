@@ -223,6 +223,7 @@ export function SquarePaymentForm({ onTokenReceived, isSubmitting, totalAmount }
 
     function renderPayPal() {
       if (!mounted || !paypalContainerRef.current || !window.paypal) return;
+      setPaypalReady(false);
       paypalContainerRef.current.innerHTML = "";
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const buttons = window.paypal.Buttons({
@@ -369,11 +370,13 @@ export function SquarePaymentForm({ onTokenReceived, isSubmitting, totalAmount }
 
       </div>
 
-      <div className="flex items-center gap-3 mb-4">
-        <div className="flex-1 h-px bg-mahogany/10" />
-        <span className="text-xs text-mahogany/35 tracking-widest uppercase">or pay by card</span>
-        <div className="flex-1 h-px bg-mahogany/10" />
-      </div>
+      {(googlePayReady || paypalReady) && (
+        <div className="flex items-center gap-3 mb-4">
+          <div className="flex-1 h-px bg-mahogany/10" />
+          <span className="text-xs text-mahogany/35 tracking-widest uppercase">or pay by card</span>
+          <div className="flex-1 h-px bg-mahogany/10" />
+        </div>
+      )}
 
       {/* ── Cardholder Name ── */}
       <div className="mb-3">

@@ -447,6 +447,20 @@ export default function CheckoutPage() {
                     </li>
                   );
                 })}
+                {totalQty >= 2 && (
+                  <li className="flex gap-3 items-start">
+                    <div className="relative w-14 h-14 rounded-lg overflow-hidden bg-gradient-to-br from-[#fdf6e8] to-[#faefd4] flex-shrink-0 border border-gold/20 flex items-center justify-center">
+                      <span className="text-2xl absolute inset-0 flex items-center justify-center">🎁</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-mahogany font-medium">Complimentary Surprise Scent</p>
+                      <p className="text-xs text-mahogany/50 mt-0.5">Handpicked gift — packed with your order</p>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <p className="text-sm text-gold font-medium">Free</p>
+                    </div>
+                  </li>
+                )}
               </ul>
 
               <div className="border-t border-mahogany/10 pt-4 space-y-2.5">

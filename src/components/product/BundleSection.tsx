@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { useCartStore } from "@/store/cart";
 import { formatCurrency } from "@/lib/utils";
@@ -44,6 +45,12 @@ const BUNDLES = [
     highlight: false,
   },
 ];
+
+const BUNDLE_PREVIEWS: Record<string, string[]> = {
+  duo:        ["/images/scents/Honeysuckle/honeysuckle_1.png", "/images/scents/Oud%20Essence/oud_essence_1.png"],
+  collection: ["/images/scents/Rose%20Geranium/rose_geranium_1.png", "/images/scents/Vanilla/vanilla_1.png", "/images/scents/Tea%20Rose/tea_rose_1.png"],
+  trio:       ["/images/scents/Strawberry%20Rose/strawberry_rose_1.png", "/images/scents/Forget%20me%20not/forget_me_not_1.png", "/images/scents/Rose%20Geranium/rose_geranium_1.png"],
+};
 
 type Slots = Record<string, (string | "")[]>;
 
@@ -143,6 +150,24 @@ export function BundleSection({ preselectedSlug }: { preselectedSlug?: string } 
                     {bundle.badge}
                   </div>
                 )}
+
+                {/* Preview image strip */}
+                <div className="px-5 pt-5 pb-2 flex items-center gap-0">
+                  {BUNDLE_PREVIEWS[bundle.id].map((src, idx) => (
+                    <div
+                      key={idx}
+                      className="relative w-10 h-10 rounded-full border-2 border-white overflow-hidden shadow-sm flex-shrink-0"
+                      style={{ marginLeft: idx === 0 ? 0 : "-10px", zIndex: idx }}
+                    >
+                      <Image src={src} alt="" fill className="object-cover" sizes="40px" />
+                    </div>
+                  ))}
+                  {bundle.id === "collection" && (
+                    <div className="relative w-10 h-10 rounded-full border-2 border-white bg-gold/15 flex items-center justify-center flex-shrink-0 text-[10px] text-gold font-semibold" style={{ marginLeft: "-10px", zIndex: 3 }}>
+                      +2
+                    </div>
+                  )}
+                </div>
 
                 <div className="p-5 sm:p-6 flex flex-col flex-1">
                   {/* Price header */}
