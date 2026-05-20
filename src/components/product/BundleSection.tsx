@@ -13,18 +13,9 @@ const allScents = scentsData as Scent[];
 // Only show non-hidden scents in the picker — hidden scents are reserved as surprise gifts
 const pickableScents = allScents.filter((s) => !s.hidden);
 
-// Order: Duo | Collection (Most Popular, centre) | Trio
+// Mobile order: Collection | Duo | Trio (Collection first to anchor high-value purchase)
+// Desktop order: Duo | Collection (centre) | Trio — restored via sm:order-* utilities
 const BUNDLES = [
-  {
-    id: "duo",
-    name: "The Duo",
-    subtitle: "Any 2 scents",
-    qty: 2,
-    unitPrice: 11,
-    basePrice: 12,
-    badge: undefined as string | undefined,
-    highlight: false,
-  },
   {
     id: "collection",
     name: "The Collection",
@@ -34,6 +25,18 @@ const BUNDLES = [
     basePrice: 12,
     badge: "Most Popular",
     highlight: true,
+    desktopOrderClass: "sm:order-2",
+  },
+  {
+    id: "duo",
+    name: "The Duo",
+    subtitle: "Any 2 scents",
+    qty: 2,
+    unitPrice: 11,
+    basePrice: 12,
+    badge: undefined as string | undefined,
+    highlight: false,
+    desktopOrderClass: "sm:order-1",
   },
   {
     id: "trio",
@@ -44,6 +47,7 @@ const BUNDLES = [
     basePrice: 12,
     badge: undefined as string | undefined,
     highlight: false,
+    desktopOrderClass: "sm:order-3",
   },
 ];
 
@@ -135,7 +139,7 @@ export function BundleSection({ preselectedSlug }: { preselectedSlug?: string } 
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.45, delay: i * 0.1 }}
-                className={`relative rounded-xl border flex flex-col overflow-hidden transition-shadow duration-300 ${
+                className={`relative rounded-xl border flex flex-col overflow-hidden transition-shadow duration-300 ${bundle.desktopOrderClass} ${
                   bundle.highlight
                     ? "border-gold/50 bg-gradient-to-b from-[#fdf6e8] to-[#fdfaf3] shadow-xl shadow-gold/15 sm:scale-[1.02]"
                     : "border-mahogany/15 bg-white/70"
