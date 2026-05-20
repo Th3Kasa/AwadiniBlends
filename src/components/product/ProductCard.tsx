@@ -80,7 +80,7 @@ export function ProductCard({ scent, index, avgRating }: ProductCardProps) {
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 25vw"
               placeholder="blur"
               blurDataURL={BLUR_URL}
-              priority
+              priority={index < 3}
             />
           </div>
 

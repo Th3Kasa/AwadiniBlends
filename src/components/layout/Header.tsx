@@ -72,8 +72,9 @@ export function Header() {
             {/* Cart button */}
             <button
               onClick={openCart}
-              className="relative p-2 text-mahogany/70 hover:text-gold transition-colors duration-300 focus-visible:outline-none focus-visible:text-gold"
+              className="relative p-2 text-mahogany/70 hover:text-gold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory rounded"
               aria-label="Open cart"
+              title="Open cart"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -109,8 +110,9 @@ export function Header() {
             {/* Mobile Hamburger */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className="md:hidden p-2 text-mahogany/70 hover:text-gold transition-colors duration-300 focus-visible:outline-none focus-visible:text-gold"
+              className="md:hidden p-2 text-mahogany/70 hover:text-gold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory rounded"
               aria-label="Toggle menu"
+              title="Toggle menu"
             >
               <AnimatePresence mode="wait" initial={false}>
                 {menuOpen ? (
@@ -176,7 +178,7 @@ export function Header() {
                     key={href}
                     href={href}
                     onClick={() => setMenuOpen(false)}
-                    className="block text-sm text-mahogany/70 hover:text-mahogany transition-colors duration-200 py-3"
+                    className="block text-sm text-mahogany/70 hover:text-mahogany transition-colors duration-200 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory rounded"
                   >
                     {label}
                   </Link>

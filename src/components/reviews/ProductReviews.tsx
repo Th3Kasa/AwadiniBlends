@@ -9,15 +9,12 @@ interface Props {
   data: ReviewSummary;
 }
 
-function relativeDate(dateStr: string): string {
-  const days = Math.floor((Date.now() - new Date(dateStr).getTime()) / 86_400_000);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days} days ago`;
-  if (days < 14) return "1 week ago";
-  if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
-  if (days < 60) return "1 month ago";
-  return `${Math.floor(days / 30)} months ago`;
+function formatDate(dateStr: string): string {
+  return new Intl.DateTimeFormat("en-AU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(dateStr));
 }
 
 function Stars({ rating, size = "md" }: { rating: number; size?: "sm" | "md" | "lg" }) {
@@ -44,7 +41,7 @@ export function ProductReviews({ slug, data }: Props) {
   const visible = showAll ? reviews : reviews.slice(0, INITIAL_VISIBLE);
 
   return (
-    <section id="customer-reviews" className="py-16 sm:py-24 border-t border-mahogany/8 bg-[#fdfaf6] scroll-mt-6">
+    <section id="customer-reviews" className="py-16 sm:py-24 border-t border-mahogany/8 bg-[#fdfaf6] scroll-mt-20">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* ── Section header ── */}
@@ -126,7 +123,7 @@ export function ProductReviews({ slug, data }: Props) {
                   <div className="flex items-center justify-between mb-4">
                     <Stars rating={review.rating} size="sm" />
                     <span className="text-[10px] text-mahogany/30 tracking-wide">
-                      {relativeDate(review.createdAt)}
+                      {formatDate(review.createdAt)}
                     </span>
                   </div>
 

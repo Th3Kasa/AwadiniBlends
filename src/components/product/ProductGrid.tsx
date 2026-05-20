@@ -17,7 +17,7 @@ export function ProductGrid({ scents, ratings }: ProductGridProps) {
   const rest     = visible.filter((s) => !s.featured);
 
   return (
-    <section id="collection" className="pt-8 pb-20 sm:pb-28">
+    <section id="collection" className="pt-8 pb-20 sm:pb-28 scroll-mt-20">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section header */}
