@@ -37,6 +37,26 @@
   }
 }
 
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@layer components {
+  .skeleton {
+    @apply rounded;
+    background: linear-gradient(
+      90deg,
+      #ede8df 0%,
+      #e5ddd2 40%,
+      #f0ebe3 60%,
+      #ede8df 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+}
+
 @layer components {
   .glass-card {
     @apply bg-white/70 backdrop-blur-md border border-mahogany/10 rounded-xl;
