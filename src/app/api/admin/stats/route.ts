@@ -43,6 +43,8 @@ export async function GET(req: NextRequest) {
       created_at      TIMESTAMPTZ DEFAULT NOW()
     )
   `;
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'pending'`;
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_number TEXT`;
 
   const [
     trafficAll, trafficDay, trafficWeek, trafficMonth, trafficYear,
