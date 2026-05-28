@@ -59,6 +59,15 @@ type Stats = {
   topProducts: { name: string; qty: number; revenue: number }[];
 };
 
+type AbandonedCart = {
+  id: string;
+  items: { slug: string; name: string; quantity: number; price: number }[];
+  item_count: number;
+  total_cents: number;
+  created_at: string;
+  updated_at: string;
+};
+
 type Period = "live" | "day" | "week" | "month" | "year" | "allTime";
 type FulfillStep = "idle" | "choosing" | "auspost" | "pickup" | "sending" | "done";
 
@@ -562,6 +571,7 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [expandedOrderId, setExpandedOrderId] = useState<number | null>(null);
+  const [abandonedCarts, setAbandonedCarts] = useState<AbandonedCart[]>([]);
 
   useEffect(() => {
     const saved = sessionStorage.getItem("aw_admin_key");
@@ -591,6 +601,14 @@ export default function AdminPage() {
       if (ordersRes.ok) {
         const ordersData = await ordersRes.json();
         setOrders(ordersData.orders ?? []);
+      }
+
+      const cartsRes = await fetch("/api/admin/abandoned-carts", {
+        headers: { "x-admin-secret": k },
+      });
+      if (cartsRes.ok) {
+        const cartsData = await cartsRes.json();
+        setAbandonedCarts(cartsData.carts ?? []);
       }
 
       setAuthed(true);
@@ -960,9 +978,112 @@ export default function AdminPage() {
           </div>
         </section>
 
-        {/* Footer note */}
+        {/* Abandoned Carts */}
+        <section>
+          <div className="flex items-center gap-3 mb-4">
+            <h2 className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#3d2314", opacity: 0.4 }}>
+              Abandoned Carts
+            </h2>
+            {abandonedCarts.length > 0 && (
+              <span
+                className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                style={{ backgroundColor: "rgba(220,38,38,0.1)", color: "#dc2626" }}
+              >
+                {abandonedCarts.length}
+              </span>
+            )}
+            <span className="text-xs ml-1" style={{ color: "#3d2314", opacity: 0.35 }}>
+              (no activity for 30+ min, not purchased)
+            </span>
+          </div>
+          <div
+            className="bg-white rounded-xl shadow-sm overflow-hidden"
+            style={{ border: "1px solid rgba(61,35,20,0.1)" }}
+          >
+            {abandonedCarts.length === 0 ? (
+              <div className="px-6 py-10 text-center text-sm" style={{ color: "#3d2314", opacity: 0.4 }}>
+                No abandoned carts — great job! 🎉
+              </div>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr style={{ borderBottom: "1px solid rgba(61,35,20,0.08)" }}>
+                    <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-widest" style={{ color: "#3d2314", opacity: 0.4 }}>
+                      Items
+                    </th>
+                    <th className="text-right px-6 py-3 text-xs font-semibold uppercase tracking-widest" style={{ color: "#3d2314", opacity: 0.4 }}>
+                      Cart Value
+                    </th>
+                    <th className="text-right px-6 py-3 text-xs font-semibold uppercase tracking-widest hidden sm:table-cell" style={{ color: "#3d2314", opacity: 0.4 }}>
+                      Last Seen
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {abandonedCarts.map((cart, i) => {
+                    const cartItems = Array.isArray(cart.items) ? cart.items : [];
+                    const lastSeen = new Date(cart.updated_at).toLocaleString("en-AU", {
+                      day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+                    });
+                    const minutesAgo = Math.round((Date.now() - new Date(cart.updated_at).getTime()) / 60000);
+                    const timeAgo = minutesAgo < 60
+                      ? `${minutesAgo}m ago`
+                      : minutesAgo < 1440
+                      ? `${Math.round(minutesAgo / 60)}h ago`
+                      : `${Math.round(minutesAgo / 1440)}d ago`;
+
+                    return (
+                      <tr
+                        key={cart.id}
+                        style={{
+                          borderBottom: i < abandonedCarts.length - 1 ? "1px solid rgba(61,35,20,0.06)" : "none",
+                          backgroundColor: i % 2 === 0 ? "white" : "rgba(250,248,245,0.6)",
+                        }}
+                      >
+                        <td className="px-6 py-4">
+                          <div className="flex flex-wrap gap-1.5">
+                            {cartItems.map((item, j) => (
+                              <span
+                                key={j}
+                                className="text-xs px-2.5 py-1 rounded-full"
+                                style={{ backgroundColor: "rgba(201,168,108,0.15)", color: "#3d2314" }}
+                              >
+                                {item.quantity}× {item.name}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 text-right font-semibold" style={{ color: "#c9a86c" }}>
+                          {fmt(cart.total_cents / 100)}
+                        </td>
+                        <td className="px-6 py-4 text-right hidden sm:table-cell">
+                          <div className="flex flex-col items-end gap-0.5">
+                            <span className="text-xs font-medium" style={{ color: "#dc2626" }}>{timeAgo}</span>
+                            <span className="text-xs" style={{ color: "#3d2314", opacity: 0.4 }}>{lastSeen}</span>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr style={{ borderTop: "1px solid rgba(61,35,20,0.08)", backgroundColor: "rgba(250,248,245,0.6)" }}>
+                    <td className="px-6 py-3 text-xs font-semibold" style={{ color: "#3d2314", opacity: 0.5 }}>
+                      {abandonedCarts.reduce((sum, c) => sum + c.item_count, 0)} items across {abandonedCarts.length} cart{abandonedCarts.length !== 1 ? "s" : ""}
+                    </td>
+                    <td className="px-6 py-3 text-right text-xs font-bold" style={{ color: "#dc2626" }}>
+                      {fmt(abandonedCarts.reduce((sum, c) => sum + c.total_cents, 0) / 100)} lost
+                    </td>
+                    <td className="hidden sm:table-cell" />
+                  </tr>
+                </tfoot>
+              </table>
+            )}
+          </div>
+        </section>
+
         <p className="text-xs text-center pb-4" style={{ color: "#3d2314", opacity: 0.35 }}>
-          Cart abandonment tracking coming soon — requires session event integration
+          Awadini Admin · {new Date().getFullYear()}
         </p>
       </div>
     </div>

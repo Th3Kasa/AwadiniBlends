@@ -45,6 +45,17 @@ export async function GET(req: NextRequest) {
   `;
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'pending'`;
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_number TEXT`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS cart_sessions (
+      id           TEXT PRIMARY KEY,
+      items        JSONB NOT NULL DEFAULT '[]',
+      item_count   INT NOT NULL DEFAULT 0,
+      total_cents  INT NOT NULL DEFAULT 0,
+      converted    BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at   TIMESTAMPTZ DEFAULT NOW(),
+      updated_at   TIMESTAMPTZ DEFAULT NOW()
+    )
+  `;
 
   const [
     trafficAll, trafficDay, trafficWeek, trafficMonth, trafficYear,

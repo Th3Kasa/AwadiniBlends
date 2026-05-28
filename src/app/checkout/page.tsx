@@ -196,6 +196,15 @@ export default function CheckoutPage() {
 
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Payment failed. Please try again.");
+      // Mark cart as converted before clearing
+      const sid = typeof window !== "undefined" ? sessionStorage.getItem("aw_sid") : null;
+      if (sid) {
+        fetch("/api/cart-session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId: sid, items: [], converted: true }),
+        }).catch(() => {});
+      }
       clearCart();
       setSuccess(true);
     } catch (err) {
