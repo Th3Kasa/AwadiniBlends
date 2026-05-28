@@ -200,7 +200,7 @@ export function buildCustomerEmail({
 </html>`;
 }
 
-// ── Shipped email ──────────────────────────────────────────────────────────────
+// ── Shipped email (AusPost) ────────────────────────────────────────────────────
 
 export function buildShippedEmail({
   customer,
@@ -253,6 +253,72 @@ export function buildShippedEmail({
           <p style="margin:16px 0 0;font-size:12px;color:#f5f0e8;opacity:0.35;">
             Tracking may take up to 24 hours to activate after dispatch.
           </p>
+        </td></tr>
+        <tr><td style="padding:24px 32px;border-bottom:1px solid #2a2a2a;">
+          <p style="margin:0 0 12px;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#c9a86c;">Your Fragrances</p>
+          <div>${itemPills}</div>
+        </td></tr>
+        <tr><td style="background:#1a1a1a;padding:24px 32px;text-align:center;border-top:1px solid #2a2a2a;">
+          <p style="margin:0;font-size:12px;color:#f5f0e8;opacity:0.35;line-height:1.6;">
+            Questions? Reply to this email and we'll get back to you.<br>
+            © Awadini Fragrance Blends · Liverpool NSW 2170 · Australia
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
+// ── Pickup ready email (Local Pickup) ─────────────────────────────────────────
+
+export function buildPickupReadyEmail({
+  customer,
+  lineItems,
+}: {
+  customer: OrderForEmail;
+  lineItems: { name: string; quantity: number; unitPrice: number }[];
+}): string {
+  const firstName = customer.customer_name.split(" ")[0];
+
+  const itemPills = lineItems
+    .map(
+      (i) =>
+        `<span style="display:inline-block;margin:3px;padding:5px 12px;background:#1f1f1f;border:1px solid #2a2a2a;border-radius:20px;color:#c9a86c;font-size:13px;">${i.quantity}× ${i.name}</span>`
+    )
+    .join("");
+
+  return `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#0d0d0d;font-family:ui-sans-serif,system-ui,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#0d0d0d;padding:40px 16px;">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#141414;border-radius:12px;overflow:hidden;border:1px solid #2a2a2a;">
+        <tr><td style="background:#1a1a1a;padding:32px;text-align:center;border-bottom:1px solid #2a2a2a;">
+          <h1 style="margin:0;font-size:24px;letter-spacing:0.15em;color:#c9a86c;font-weight:300;">AWADINI</h1>
+          <p style="margin:8px 0 0;color:#f5f0e8;opacity:0.5;font-size:12px;letter-spacing:0.1em;">FRAGRANCE BLENDS</p>
+        </td></tr>
+        <tr><td style="padding:32px;text-align:center;border-bottom:1px solid #2a2a2a;">
+          <div style="font-size:40px;margin-bottom:12px;">📦</div>
+          <h2 style="margin:0 0 12px;font-size:20px;color:#f5f0e8;font-weight:400;">Your order is ready for pickup!</h2>
+          <p style="margin:0;color:#f5f0e8;opacity:0.6;font-size:14px;line-height:1.6;">
+            Great news, ${firstName}! Your fragrances are packed and ready for collection.<br>
+            DM us on Instagram or TikTok to arrange a pickup time in Liverpool NSW — it's free!
+          </p>
+        </td></tr>
+        <tr><td style="padding:32px;text-align:center;border-bottom:1px solid #2a2a2a;">
+          <a href="https://www.instagram.com/awadini.au" target="_blank"
+             style="display:inline-block;background:#c9a86c;color:#0d0d0d;font-size:14px;font-weight:700;
+                    padding:14px 28px;border-radius:8px;text-decoration:none;letter-spacing:0.05em;margin:0 6px;">
+            Instagram →
+          </a>
+          <a href="https://www.tiktok.com/@awadini.au" target="_blank"
+             style="display:inline-block;background:#1a1a1a;color:#c9a86c;border:1px solid #2a2a2a;font-size:14px;font-weight:700;
+                    padding:14px 28px;border-radius:8px;text-decoration:none;letter-spacing:0.05em;margin:0 6px;">
+            TikTok →
+          </a>
         </td></tr>
         <tr><td style="padding:24px 32px;border-bottom:1px solid #2a2a2a;">
           <p style="margin:0 0 12px;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#c9a86c;">Your Fragrances</p>
@@ -598,7 +664,7 @@ This endpoint updates status + tracking number and auto-sends the shipped email 
 // src/app/api/admin/orders/[id]/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
-import { buildShippedEmail, sendBrevoEmail } from "@/lib/email";
+import { buildShippedEmail, buildPickupReadyEmail, sendBrevoEmail } from "@/lib/email";
 
 const VALID_STATUSES = ["pending", "fulfilled", "cancelled"] as const;
 type Status = typeof VALID_STATUSES[number];
@@ -623,7 +689,11 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const { status, tracking_number } = body as { status?: string; tracking_number?: string };
+  const { status, tracking_number, fulfillment_type } = body as {
+    status?: string;
+    tracking_number?: string;
+    fulfillment_type?: string;
+  };
 
   if (!status || !VALID_STATUSES.includes(status as Status)) {
     return NextResponse.json(
@@ -633,9 +703,15 @@ export async function PATCH(
   }
 
   if (status === "fulfilled") {
-    if (!tracking_number || !tracking_number.trim()) {
+    if (!fulfillment_type || !["auspost", "pickup"].includes(fulfillment_type)) {
       return NextResponse.json(
-        { error: "A tracking number is required to mark an order as fulfilled." },
+        { error: "fulfillment_type must be 'auspost' or 'pickup'" },
+        { status: 422 }
+      );
+    }
+    if (fulfillment_type === "auspost" && (!tracking_number || !tracking_number.trim())) {
+      return NextResponse.json(
+        { error: "A tracking number is required for AusPost fulfillment." },
         { status: 422 }
       );
     }
@@ -666,40 +742,44 @@ export async function PATCH(
     WHERE id = ${id}
   `;
 
-  // Auto-send shipped email when fulfilled
-  if (status === "fulfilled" && tracking_number) {
+  // Auto-send fulfillment email
+  if (status === "fulfilled") {
     try {
       const lineItems: { name: string; quantity: number; unitPrice: number }[] =
         Array.isArray(order.items) ? order.items : JSON.parse(order.items as string);
 
-      const html = buildShippedEmail({
-        customer: {
-          customer_name: order.customer_name as string,
-          customer_email: order.customer_email as string,
-          customer_phone: order.customer_phone as string ?? "",
-          address_line1: order.address_line1 as string,
-          address_line2: order.address_line2 as string | null,
-          city: order.city as string,
-          state: order.state as string,
-          postcode: order.postcode as string,
-        },
-        lineItems,
-        trackingNumber: tracking_number.trim(),
-      });
+      const customerInfo = {
+        customer_name: order.customer_name as string,
+        customer_email: order.customer_email as string,
+        customer_phone: (order.customer_phone as string) ?? "",
+        address_line1: order.address_line1 as string,
+        address_line2: order.address_line2 as string | null,
+        city: order.city as string,
+        state: order.state as string,
+        postcode: order.postcode as string,
+      };
+
+      let html: string;
+      let subject: string;
+
+      if (fulfillment_type === "auspost" && tracking_number) {
+        html = buildShippedEmail({ customer: customerInfo, lineItems, trackingNumber: tracking_number.trim() });
+        subject = "Your Awadini order is on its way! 🚚";
+      } else {
+        html = buildPickupReadyEmail({ customer: customerInfo, lineItems });
+        subject = "Your Awadini order is ready for collection! 📦";
+      }
 
       const result = await sendBrevoEmail({
-        to: [{ email: order.customer_email as string, name: order.customer_name as string }],
-        subject: "Your Awadini order is on its way! 🚚",
+        to: [{ email: customerInfo.customer_email, name: customerInfo.customer_name }],
+        subject,
         html,
       });
 
-      if (!result.ok) {
-        console.error("Shipped email FAILED:", result.error);
-      } else {
-        console.log("Shipped email sent. messageId:", result.messageId);
-      }
+      if (!result.ok) console.error("Fulfillment email FAILED:", result.error);
+      else console.log("Fulfillment email sent. messageId:", result.messageId);
     } catch (emailErr) {
-      console.error("Shipped email error (non-critical):", emailErr);
+      console.error("Fulfillment email error (non-critical):", emailErr);
     }
   }
 
@@ -919,7 +999,7 @@ After `const [orders, setOrders] = useState<Order[]>([]);` add:
 ```typescript
 const [expandedOrderId, setExpandedOrderId] = useState<number | null>(null);
 const [trackingInputs, setTrackingInputs] = useState<Record<number, string>>({});
-const [fulfillStep, setFulfillStep] = useState<Record<number, "idle" | "entering" | "sending" | "done">>({});
+const [fulfillStep, setFulfillStep] = useState<Record<number, "idle" | "choosing" | "auspost" | "pickup" | "sending" | "done">>({});
 const [resendState, setResendState] = useState<Record<string, "idle" | "sending" | "done" | "error">>({});
 const [orderErrors, setOrderErrors] = useState<Record<number, string>>({});
 const adminKey = typeof window !== "undefined" ? sessionStorage.getItem("aw_admin_key") ?? "" : "";
@@ -928,12 +1008,16 @@ const adminKey = typeof window !== "undefined" ? sessionStorage.getItem("aw_admi
 - [ ] **Step 3: Add the `updateOrderStatus` helper function inside the component (before the return)**
 
 ```typescript
-async function updateOrderStatus(orderId: number, status: "pending" | "fulfilled" | "cancelled", trackingNumber?: string) {
+async function updateOrderStatus(
+  orderId: number,
+  status: "pending" | "fulfilled" | "cancelled",
+  opts?: { fulfillment_type?: "auspost" | "pickup"; tracking_number?: string }
+) {
   const saved = sessionStorage.getItem("aw_admin_key") ?? "";
   const res = await fetch(`/api/admin/orders/${orderId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json", "x-admin-secret": saved },
-    body: JSON.stringify({ status, tracking_number: trackingNumber }),
+    body: JSON.stringify({ status, ...opts }),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -1078,19 +1162,47 @@ Find the `{/* Recent Orders */}` section and replace it entirely with:
 
                     {/* Action buttons */}
                     <div className="flex flex-wrap gap-2 items-start">
-                      {/* Mark Fulfilled — two-step flow */}
+                      {/* Mark Fulfilled — multi-step flow */}
                       {order.status !== "fulfilled" && (
                         <>
                           {fStep === "idle" && (
                             <button
-                              onClick={() => setFulfillStep(s => ({ ...s, [order.id]: "entering" }))}
+                              onClick={() => setFulfillStep(s => ({ ...s, [order.id]: "choosing" }))}
                               className="text-xs font-semibold px-4 py-2 rounded-lg transition"
                               style={{ background: "#3d2314", color: "white", border: "none" }}
                             >
                               ✓ Mark Fulfilled
                             </button>
                           )}
-                          {(fStep === "entering" || fStep === "sending") && (
+
+                          {fStep === "choosing" && (
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs" style={{ color: "#3d2314", opacity: 0.6 }}>How is this being fulfilled?</span>
+                              <button
+                                onClick={() => setFulfillStep(s => ({ ...s, [order.id]: "auspost" }))}
+                                className="text-xs font-semibold px-4 py-2 rounded-lg"
+                                style={{ background: "#3d2314", color: "white", border: "none" }}
+                              >
+                                🚚 Shipped via AusPost
+                              </button>
+                              <button
+                                onClick={() => setFulfillStep(s => ({ ...s, [order.id]: "pickup" }))}
+                                className="text-xs font-semibold px-4 py-2 rounded-lg"
+                                style={{ background: "white", color: "#3d2314", border: "1px solid rgba(61,35,20,0.2)" }}
+                              >
+                                🤝 Local Pickup
+                              </button>
+                              <button
+                                onClick={() => setFulfillStep(s => ({ ...s, [order.id]: "idle" }))}
+                                className="text-xs px-3 py-2 rounded-lg"
+                                style={{ color: "#3d2314", opacity: 0.5 }}
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          )}
+
+                          {(fStep === "auspost" || (fStep === "sending" && trackingVal)) && (
                             <div className="flex items-center gap-2 flex-wrap">
                               <input
                                 type="text"
@@ -1107,14 +1219,14 @@ Find the `{/* Recent Orders */}` section and replace it entirely with:
                                   setOrderErrors(e => { const n = { ...e }; delete n[order.id]; return n; });
                                   setFulfillStep(s => ({ ...s, [order.id]: "sending" }));
                                   try {
-                                    await updateOrderStatus(order.id, "fulfilled", trackingVal.trim());
+                                    await updateOrderStatus(order.id, "fulfilled", { fulfillment_type: "auspost", tracking_number: trackingVal.trim() });
                                     setOrders(prev => prev.map(o =>
                                       o.id === order.id ? { ...o, status: "fulfilled", tracking_number: trackingVal.trim() } : o
                                     ));
                                     setFulfillStep(s => ({ ...s, [order.id]: "done" }));
                                     setTimeout(() => setFulfillStep(s => ({ ...s, [order.id]: "idle" })), 3000);
                                   } catch (err: unknown) {
-                                    setFulfillStep(s => ({ ...s, [order.id]: "entering" }));
+                                    setFulfillStep(s => ({ ...s, [order.id]: "auspost" }));
                                     setOrderErrors(e => ({ ...e, [order.id]: err instanceof Error ? err.message : "Update failed" }));
                                   }
                                 }}
@@ -1124,17 +1236,53 @@ Find the `{/* Recent Orders */}` section and replace it entirely with:
                                 {fStep === "sending" ? "Sending…" : "Confirm & Send"}
                               </button>
                               <button
-                                onClick={() => setFulfillStep(s => ({ ...s, [order.id]: "idle" }))}
+                                onClick={() => setFulfillStep(s => ({ ...s, [order.id]: "choosing" }))}
                                 className="text-xs px-3 py-2 rounded-lg"
                                 style={{ border: "1px solid rgba(61,35,20,0.2)", color: "#3d2314", background: "white" }}
                               >
-                                Cancel
+                                ← Back
                               </button>
                             </div>
                           )}
+
+                          {(fStep === "pickup" || (fStep === "sending" && !trackingVal)) && (
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs" style={{ color: "#3d2314", opacity: 0.6 }}>Customer will be notified to DM for pickup.</span>
+                              <button
+                                disabled={fStep === "sending"}
+                                onClick={async () => {
+                                  setOrderErrors(e => { const n = { ...e }; delete n[order.id]; return n; });
+                                  setFulfillStep(s => ({ ...s, [order.id]: "sending" }));
+                                  try {
+                                    await updateOrderStatus(order.id, "fulfilled", { fulfillment_type: "pickup" });
+                                    setOrders(prev => prev.map(o =>
+                                      o.id === order.id ? { ...o, status: "fulfilled" } : o
+                                    ));
+                                    setFulfillStep(s => ({ ...s, [order.id]: "done" }));
+                                    setTimeout(() => setFulfillStep(s => ({ ...s, [order.id]: "idle" })), 3000);
+                                  } catch (err: unknown) {
+                                    setFulfillStep(s => ({ ...s, [order.id]: "pickup" }));
+                                    setOrderErrors(e => ({ ...e, [order.id]: err instanceof Error ? err.message : "Update failed" }));
+                                  }
+                                }}
+                                className="text-xs font-semibold px-4 py-2 rounded-lg transition disabled:opacity-40"
+                                style={{ background: "#3d2314", color: "white", border: "none" }}
+                              >
+                                {fStep === "sending" ? "Sending…" : "✅ Confirm & Notify Customer"}
+                              </button>
+                              <button
+                                onClick={() => setFulfillStep(s => ({ ...s, [order.id]: "choosing" }))}
+                                className="text-xs px-3 py-2 rounded-lg"
+                                style={{ border: "1px solid rgba(61,35,20,0.2)", color: "#3d2314", background: "white" }}
+                              >
+                                ← Back
+                              </button>
+                            </div>
+                          )}
+
                           {fStep === "done" && (
                             <span className="text-xs font-semibold text-green-700 bg-green-50 px-4 py-2 rounded-lg">
-                              📦 Shipped email sent ✓
+                              {trackingVal ? "📦 Shipped email sent ✓" : "✅ Pickup email sent ✓"}
                             </span>
                           )}
                         </>

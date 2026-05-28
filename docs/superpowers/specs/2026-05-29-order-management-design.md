@@ -70,7 +70,8 @@ Re-sends one or both confirmation emails for a given order.
 Extract email logic from `src/app/api/checkout/route.ts` into `src/lib/email.ts`:
 
 - `buildCustomerEmail(order, grandTotalCents, shippingCost, shippingSource, serviceFeeCents)` — original order confirmation HTML, no tracking number
-- `buildShippedEmail(order, trackingNumber)` — new "Your order has shipped!" email (see Shipped Email section below)
+- `buildShippedEmail(order, trackingNumber)` — "Your order has shipped!" email for AusPost fulfillments
+- `buildPickupReadyEmail(order)` — "Your order is ready for collection!" email for local pickup fulfillments
 - `buildDavidEmail(order, items, subtotal, shipping, grandTotal, paymentId, shippingSource, shippingService, freeGiftName)` — returns HTML string (no tracking number — David already has it)
 - `sendBrevoEmail(to, subject, html, bcc?, replyTo?)` — shared Brevo fetch wrapper
 
@@ -78,20 +79,38 @@ Checkout route imports from `lib/email.ts` after extraction. No behaviour change
 
 ---
 
-## 5. Shipped Email — "Your Order is On Its Way"
+## 5. Fulfillment Emails
 
-Sent automatically when David marks an order fulfilled. Separate from the original order confirmation.
+Two separate emails depending on how the order is fulfilled. Both sent automatically when David marks an order fulfilled.
+
+### 5a. Shipped Email — "Your Order is On Its Way" (AusPost)
+
+**Trigger:** David selects "Shipped via AusPost" and enters a tracking number.
 
 **Subject:** `Your Awadini order is on its way! 🚚`
 
 **Content:**
-- Awadini header (same dark branded style as confirmation email)
+- Awadini header (dark branded style)
 - Headline: "Your order has been dispatched ✈️"
 - Message: "Great news, [first name]! Your fragrances have been packed and are heading your way from Liverpool NSW."
 - Tracking number displayed prominently in a styled box
 - CTA button: **"Track Your Order →"** linking to `https://auspost.com.au/mypost/track/#/search?tracking={trackingNumber}`
 - Note: "Tracking may take up to 24 hours to activate after dispatch."
-- Items recap (scent pills, same as confirmation)
+- Items recap (scent pills)
+- Footer with reply-to for questions
+
+### 5b. Ready for Pickup Email — "Your Order is Ready!" (Local Pickup)
+
+**Trigger:** David selects "Local Pickup" — no tracking number required.
+
+**Subject:** `Your Awadini order is ready for collection! 📦`
+
+**Content:**
+- Awadini header (dark branded style)
+- Headline: "Your order is ready for pickup! 📦"
+- Message: "Great news, [first name]! Your fragrances are packed and ready for collection. DM us on Instagram or TikTok to arrange a pickup time in Liverpool NSW — it's free!"
+- Two CTA buttons side by side: **"Instagram →"** and **"TikTok →"**
+- Items recap (scent pills)
 - Footer with reply-to for questions
 
 **Sender:** `contact.awadini@gmail.com` (same as all other emails)
@@ -120,10 +139,12 @@ Sent automatically when David marks an order fulfilled. Separate from the origin
 - If `tracking_number` is set: display it as a clickable AusPost tracking link
 - Action buttons:
   - `✓ Mark Fulfilled` — two-step flow:
-    1. Click reveals an inline tracking number input with a "Confirm & Send" button
-    2. Input is required — "Confirm & Send" stays disabled until a tracking number is typed
-    3. On confirm: calls PATCH with `status: "fulfilled"` + `tracking_number` → server automatically sends the shipped email to customer → badge updates to Fulfilled → input collapses → a "📦 Shipped email sent ✓" confirmation shows for 3 seconds
-    4. If tracking number missing on server side: shows inline error "Please enter a tracking number"
+    1. Click reveals two fulfillment type buttons: **"🚚 Shipped via AusPost"** and **"🤝 Local Pickup"**
+    2. If AusPost: shows tracking number input + "Confirm & Send" (disabled until tracking number typed)
+    3. If Local Pickup: shows "Confirm & Send" immediately (no tracking number needed)
+    4. On confirm (either path): calls PATCH with `status: "fulfilled"`, `tracking_number` (AusPost only), `fulfillment_type: "auspost" | "pickup"`
+    5. Server sends the appropriate email: shipped email for AusPost, pickup-ready email for local pickup
+    6. Badge updates to Fulfilled → a "📦 Shipped email sent ✓" or "✅ Pickup email sent ✓" confirmation shows for 3 seconds
   - `✕ Cancel Order` — red tint, calls PATCH with `status: "cancelled"`, no email sent
   - Divider
   - `↩ Resend to Customer` — calls POST resend with `target: "customer"` (resends original order confirmation, not the shipped email)
@@ -134,7 +155,7 @@ Sent automatically when David marks an order fulfilled. Separate from the origin
 
 - `expandedOrderId: number | null` — one open at a time
 - `trackingInputs: Record<number, string>` — tracks typed tracking number per order
-- `fulfillStep: Record<number, "idle" | "entering" | "sending" | "done">` — controls the two-step fulfillment flow
+- `fulfillStep: Record<number, "idle" | "choosing" | "auspost" | "pickup" | "sending" | "done">` — controls the multi-step fulfillment flow. `choosing` = type selection visible, `auspost` = tracking input visible, `pickup` = ready to confirm local pickup
 - Optimistic UI: update status badge immediately on confirm, revert on API error
 - "Confirm & Send" shows a spinner while the API call + email are in-flight
 - Resend buttons show "Sent ✓" for 2 seconds then revert
@@ -170,7 +191,7 @@ Add a local pickup notice to the checkout shipping section. This is informationa
 
 | File | Change |
 |------|--------|
-| `src/lib/email.ts` | New — shared email helpers including new `buildShippedEmail` |
+| `src/lib/email.ts` | New — shared helpers: `buildShippedEmail`, `buildPickupReadyEmail`, `buildCustomerEmail`, `buildDavidEmail`, `sendBrevoEmail` |
 | `src/app/api/checkout/route.ts` | Import from `lib/email.ts` |
 | `src/app/api/admin/orders/route.ts` | Add `status`, `tracking_number` to SELECT |
 | `src/app/api/admin/orders/[id]/route.ts` | New — PATCH status + tracking number |
