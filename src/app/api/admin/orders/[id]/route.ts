@@ -16,7 +16,7 @@ interface OrderRow {
   city: string;
   state: string;
   postcode: string;
-  items: { name: string; quantity: number; price_cents: number }[];
+  items: { name: string; quantity: number; unitPrice?: number; price_cents?: number }[];
   status: string;
   tracking_number: string | null;
 }
@@ -112,8 +112,8 @@ export async function PATCH(
     const rawItems = Array.isArray(order.items) ? order.items : [];
     const lineItems = rawItems.map((i) => ({
       name: i.name,
-      quantity: i.quantity,
-      unitPrice: i.price_cents / 100,
+      quantity: Number(i.quantity),
+      unitPrice: i.unitPrice != null ? Number(i.unitPrice) : Number(i.price_cents) / 100,
     }));
 
     if (fulfillmentType === "auspost") {
@@ -124,14 +124,14 @@ export async function PATCH(
       });
       await sendBrevoEmail({
         to: [{ email: order.customer_email, name: order.customer_name }],
-        subject: "Your Awadini order is on its way! 🚚",
+        subject: "Your Awadini order is on its way",
         html,
       });
     } else if (fulfillmentType === "pickup") {
       const html = buildPickupReadyEmail({ customer, lineItems });
       await sendBrevoEmail({
         to: [{ email: order.customer_email, name: order.customer_name }],
-        subject: "Your Awadini order is ready for collection! 📦",
+        subject: "Your Awadini order is ready for collection",
         html,
       });
     }
