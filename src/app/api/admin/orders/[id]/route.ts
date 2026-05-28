@@ -59,7 +59,7 @@ export async function PATCH(
   let rows: OrderRow[];
 
   if (status === "fulfilled" && fulfillmentType === "auspost") {
-    rows = await sql<OrderRow[]>`
+    rows = (await sql`
       UPDATE orders
       SET status = 'fulfilled', tracking_number = ${trackingNumber!}
       WHERE id = ${id}
@@ -67,9 +67,9 @@ export async function PATCH(
         id, customer_name, customer_email, customer_phone,
         address_line1, address_line2, city, state, postcode,
         items, status, tracking_number
-    `;
+    `) as OrderRow[];
   } else if (status === "fulfilled" && fulfillmentType === "pickup") {
-    rows = await sql<OrderRow[]>`
+    rows = (await sql`
       UPDATE orders
       SET status = 'fulfilled', tracking_number = NULL
       WHERE id = ${id}
@@ -77,9 +77,9 @@ export async function PATCH(
         id, customer_name, customer_email, customer_phone,
         address_line1, address_line2, city, state, postcode,
         items, status, tracking_number
-    `;
+    `) as OrderRow[];
   } else {
-    rows = await sql<OrderRow[]>`
+    rows = (await sql`
       UPDATE orders
       SET status = ${status}
       WHERE id = ${id}
@@ -87,7 +87,7 @@ export async function PATCH(
         id, customer_name, customer_email, customer_phone,
         address_line1, address_line2, city, state, postcode,
         items, status, tracking_number
-    `;
+    `) as OrderRow[];
   }
 
   if (!rows || rows.length === 0) {

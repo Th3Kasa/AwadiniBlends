@@ -52,7 +52,7 @@ export async function POST(
     );
   }
 
-  const rows = await sql<OrderRow[]>`
+  const rows = (await sql`
     SELECT
       id, payment_id, payment_method,
       customer_name, customer_email, customer_phone,
@@ -61,7 +61,7 @@ export async function POST(
       status
     FROM orders
     WHERE id = ${id}
-  `;
+  `) as OrderRow[];
 
   if (!rows || rows.length === 0) {
     return NextResponse.json({ error: "Order not found" }, { status: 404 });
