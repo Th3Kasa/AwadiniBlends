@@ -49,7 +49,8 @@ Updates status and optionally sets a tracking number.
 
 - Auth: `x-admin-secret` header required
 - Body: `{ "status": "pending" | "fulfilled" | "cancelled", "tracking_number"?: string }`
-- When `status` is `"fulfilled"`, `tracking_number` must be provided (non-empty string) — returns 422 if missing
+- When `status` is `"fulfilled"`, `tracking_number` must be a non-empty string — returns 422 if missing or blank
+- On successful fulfillment: **automatically sends a "Your order has shipped!" email to the customer** via Brevo (see Shipped Email below)
 - Response: `{ success: true }` or error
 
 ### POST `/api/admin/orders/[id]/resend`
@@ -68,7 +69,8 @@ Re-sends one or both confirmation emails for a given order.
 
 Extract email logic from `src/app/api/checkout/route.ts` into `src/lib/email.ts`:
 
-- `buildCustomerEmail(order, grandTotalCents, shippingCost, shippingSource, serviceFeeCents, trackingNumber?)` — returns HTML string. When `trackingNumber` is present, renders a tracking section with a clickable AusPost link: `https://auspost.com.au/mypost/track/#/search?tracking={trackingNumber}`
+- `buildCustomerEmail(order, grandTotalCents, shippingCost, shippingSource, serviceFeeCents)` — original order confirmation HTML, no tracking number
+- `buildShippedEmail(order, trackingNumber)` — new "Your order has shipped!" email (see Shipped Email section below)
 - `buildDavidEmail(order, items, subtotal, shipping, grandTotal, paymentId, shippingSource, shippingService, freeGiftName)` — returns HTML string (no tracking number — David already has it)
 - `sendBrevoEmail(to, subject, html, bcc?, replyTo?)` — shared Brevo fetch wrapper
 
@@ -76,7 +78,27 @@ Checkout route imports from `lib/email.ts` after extraction. No behaviour change
 
 ---
 
-## 5. Admin UI — Expandable Order Cards
+## 5. Shipped Email — "Your Order is On Its Way"
+
+Sent automatically when David marks an order fulfilled. Separate from the original order confirmation.
+
+**Subject:** `Your Awadini order is on its way! 🚚`
+
+**Content:**
+- Awadini header (same dark branded style as confirmation email)
+- Headline: "Your order has been dispatched ✈️"
+- Message: "Great news, [first name]! Your fragrances have been packed and are heading your way from Liverpool NSW."
+- Tracking number displayed prominently in a styled box
+- CTA button: **"Track Your Order →"** linking to `https://auspost.com.au/mypost/track/#/search?tracking={trackingNumber}`
+- Note: "Tracking may take up to 24 hours to activate after dispatch."
+- Items recap (scent pills, same as confirmation)
+- Footer with reply-to for questions
+
+**Sender:** `contact.awadini@gmail.com` (same as all other emails)
+
+---
+
+## 6. Admin UI — Expandable Order Cards
 
 ### Data
 
@@ -97,10 +119,14 @@ Checkout route imports from `lib/email.ts` after extraction. No behaviour change
 - Financial summary bar: Subtotal · Shipping · Fee · **Total**
 - If `tracking_number` is set: display it as a clickable AusPost tracking link
 - Action buttons:
-  - `✓ Mark Fulfilled` — opens an inline input for the tracking number, then confirms. Calls PATCH with both `status` and `tracking_number`. Disabled if no tracking number entered.
-  - `✕ Cancel Order` — red tint, calls PATCH with `status: "cancelled"`
+  - `✓ Mark Fulfilled` — two-step flow:
+    1. Click reveals an inline tracking number input with a "Confirm & Send" button
+    2. Input is required — "Confirm & Send" stays disabled until a tracking number is typed
+    3. On confirm: calls PATCH with `status: "fulfilled"` + `tracking_number` → server automatically sends the shipped email to customer → badge updates to Fulfilled → input collapses → a "📦 Shipped email sent ✓" confirmation shows for 3 seconds
+    4. If tracking number missing on server side: shows inline error "Please enter a tracking number"
+  - `✕ Cancel Order` — red tint, calls PATCH with `status: "cancelled"`, no email sent
   - Divider
-  - `↩ Resend to Customer` — calls POST resend with `target: "customer"`
+  - `↩ Resend to Customer` — calls POST resend with `target: "customer"` (resends original order confirmation, not the shipped email)
   - `↩ Resend to David` — calls POST resend with `target: "david"`
 - Payment ref + timestamp in muted text
 
@@ -108,9 +134,11 @@ Checkout route imports from `lib/email.ts` after extraction. No behaviour change
 
 - `expandedOrderId: number | null` — one open at a time
 - `trackingInputs: Record<number, string>` — tracks typed tracking number per order
-- `fulfillStep: Record<number, "idle" | "entering">` — controls whether tracking input is visible
-- Optimistic UI: update status badge immediately, revert on API error
+- `fulfillStep: Record<number, "idle" | "entering" | "sending" | "done">` — controls the two-step fulfillment flow
+- Optimistic UI: update status badge immediately on confirm, revert on API error
+- "Confirm & Send" shows a spinner while the API call + email are in-flight
 - Resend buttons show "Sent ✓" for 2 seconds then revert
+- If server returns an error on fulfillment, status reverts and inline error message shown under the tracking input
 
 ---
 
@@ -142,7 +170,7 @@ Add a local pickup notice to the checkout shipping section. This is informationa
 
 | File | Change |
 |------|--------|
-| `src/lib/email.ts` | New — shared email helpers with tracking number support |
+| `src/lib/email.ts` | New — shared email helpers including new `buildShippedEmail` |
 | `src/app/api/checkout/route.ts` | Import from `lib/email.ts` |
 | `src/app/api/admin/orders/route.ts` | Add `status`, `tracking_number` to SELECT |
 | `src/app/api/admin/orders/[id]/route.ts` | New — PATCH status + tracking number |
