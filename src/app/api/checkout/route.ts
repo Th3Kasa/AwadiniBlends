@@ -319,7 +319,7 @@ export async function POST(request: NextRequest) {
         to: [{ email: "contact.awadini@gmail.com", name: "Awadini Orders" }],
         bcc: [{ email: "awaddavid65@gmail.com", name: "David" }],
         replyTo: { email: customer.email, name: customer.name },
-        subject: `🧴 New Order — ${customer.name} — A$${(grandTotalCents / 100).toFixed(2)}`,
+        subject: `New Order — ${customer.name} — A$${(grandTotalCents / 100).toFixed(2)}`,
         html: davidHtml,
       });
       if (!davidResult.ok) {

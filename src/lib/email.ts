@@ -90,9 +90,9 @@ export function buildCustomerEmail({
 
   const shippingLabel =
     shippingSource === "pickup"
-      ? "Free — Local Pickup 🤝"
+      ? "Free — Local Pickup"
       : shippingSource === "bundle_free"
-      ? "Free — Bundle Discount 🎁"
+      ? "Free — Bundle Discount"
       : shippingSource === "auspost"
       ? `A$${shippingCost.toFixed(2)} via Australia Post`
       : `A$${shippingCost.toFixed(2)}`;
@@ -112,7 +112,7 @@ export function buildCustomerEmail({
           <p style="margin:8px 0 0;color:#f5f0e8;opacity:0.5;font-size:12px;letter-spacing:0.1em;">FRAGRANCE BLENDS</p>
         </td></tr>
         <tr><td style="padding:32px;text-align:center;border-bottom:1px solid #2a2a2a;">
-          <h2 style="margin:0 0 12px;font-size:20px;color:#f5f0e8;font-weight:400;">Order Confirmed ✓</h2>
+          <h2 style="margin:0 0 12px;font-size:20px;color:#f5f0e8;font-weight:400;">Order Confirmed</h2>
           <p style="margin:0;color:#f5f0e8;opacity:0.6;font-size:14px;line-height:1.6;">
             Thank you, ${firstName}! Your order has been received and payment confirmed.<br>
             We'll dispatch your fragrances shortly.
@@ -197,8 +197,7 @@ export function buildShippedEmail({
           <p style="margin:8px 0 0;color:#f5f0e8;opacity:0.5;font-size:12px;letter-spacing:0.1em;">FRAGRANCE BLENDS</p>
         </td></tr>
         <tr><td style="padding:32px;text-align:center;border-bottom:1px solid #2a2a2a;">
-          <div style="font-size:40px;margin-bottom:12px;">🚚</div>
-          <h2 style="margin:0 0 12px;font-size:20px;color:#f5f0e8;font-weight:400;">Your order is on its way!</h2>
+          <h2 style="margin:0 0 12px;font-size:20px;color:#f5f0e8;font-weight:400;">Your order is on its way</h2>
           <p style="margin:0;color:#f5f0e8;opacity:0.6;font-size:14px;line-height:1.6;">
             Great news, ${firstName}! Your fragrances have been packed and are heading your way shortly.
           </p>
@@ -265,8 +264,7 @@ export function buildPickupReadyEmail({
           <p style="margin:8px 0 0;color:#f5f0e8;opacity:0.5;font-size:12px;letter-spacing:0.1em;">FRAGRANCE BLENDS</p>
         </td></tr>
         <tr><td style="padding:32px;text-align:center;border-bottom:1px solid #2a2a2a;">
-          <div style="font-size:40px;margin-bottom:12px;">📦</div>
-          <h2 style="margin:0 0 12px;font-size:20px;color:#f5f0e8;font-weight:400;">Your order is ready for pickup!</h2>
+          <h2 style="margin:0 0 12px;font-size:20px;color:#f5f0e8;font-weight:400;">Your order is ready for pickup</h2>
           <p style="margin:0;color:#f5f0e8;opacity:0.6;font-size:14px;line-height:1.6;">
             Great news, ${firstName}! Your fragrances are packed and ready for collection.<br>
             DM us on Instagram or TikTok to arrange a pickup time — it's free!
@@ -337,9 +335,9 @@ export function buildDavidEmail({
 
   const shippingLabel =
     shippingSource === "pickup"
-      ? "FREE — Local Pickup 🤝"
+      ? "FREE — Local Pickup"
       : shippingSource === "bundle_free"
-      ? "FREE — Bundle Discount 🎁"
+      ? "FREE — Bundle Discount"
       : shippingSource === "auspost"
       ? `A$${shippingCost.toFixed(2)} via AusPost${shippingService ? ` (${shippingService})` : ""}`
       : `A$${shippingCost.toFixed(2)}`;
@@ -352,7 +350,7 @@ export function buildDavidEmail({
   <tr><td align="center">
     <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;">
       <tr><td style="background:#111827;padding:24px 32px;">
-        <h1 style="margin:0;font-size:20px;color:#f9fafb;font-weight:600;">🧴 New Order Received</h1>
+        <h1 style="margin:0;font-size:20px;color:#f9fafb;font-weight:600;">New Order Received</h1>
         <p style="margin:6px 0 0;font-size:13px;color:#9ca3af;">Awadini Fragrance Blends · Australia</p>
       </td></tr>
       <tr><td style="padding:24px 32px;border-bottom:1px solid #e5e7eb;">
@@ -374,7 +372,7 @@ export function buildDavidEmail({
           ${itemRows}
           ${freeGiftName ? `
           <tr style="background:#fffbeb;">
-            <td style="padding:10px 14px;border-bottom:1px solid #e5e7eb;font-size:15px;color:#92400e;">🎁 ${freeGiftName} <span style="font-size:11px;color:#b45309;">(FREE SURPRISE GIFT — pack with order)</span></td>
+            <td style="padding:10px 14px;border-bottom:1px solid #e5e7eb;font-size:15px;color:#92400e;">${freeGiftName} <span style="font-size:11px;color:#b45309;">(FREE SURPRISE GIFT — pack with order)</span></td>
             <td style="padding:10px 14px;border-bottom:1px solid #e5e7eb;font-size:15px;text-align:center;color:#92400e;">1</td>
             <td style="padding:10px 14px;border-bottom:1px solid #e5e7eb;font-size:15px;text-align:right;color:#92400e;font-weight:600;">FREE</td>
           </tr>` : ""}
@@ -389,7 +387,7 @@ export function buildDavidEmail({
         </table>
       </td></tr>
       <tr><td style="padding:24px 32px;border-bottom:1px solid #e5e7eb;">
-        <p style="margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#6b7280;">📦 Ship To</p>
+        <p style="margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#6b7280;">Ship To</p>
         <p style="margin:0;font-size:14px;color:#111827;line-height:1.7;">
           ${customer.address_line1}${customer.address_line2 ? ", " + customer.address_line2 : ""}<br>
           ${customer.city} ${customer.state} ${customer.postcode}<br>

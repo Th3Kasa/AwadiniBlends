@@ -86,8 +86,8 @@ export async function POST(
   const rawItems = Array.isArray(order.items) ? order.items : [];
   const lineItems = rawItems.map((i) => ({
     name: i.name,
-    quantity: i.quantity,
-    unitPrice: i.price_cents / 100,
+    quantity: Number(i.quantity),
+    unitPrice: Number(i.price_cents) / 100,
   }));
 
   const shippingCents = Number(order.shipping_cents);
@@ -161,7 +161,7 @@ export async function POST(
 
       const result = await sendBrevoEmail({
         to: [{ email: DAVID_EMAIL, name: DAVID_NAME }],
-        subject: `🧴 Order #${order.id} — ${order.customer_name} — A$${grandTotalDollars.toFixed(2)}`,
+        subject: `New Order #${order.id} — ${order.customer_name} — A$${grandTotalDollars.toFixed(2)}`,
         html,
       });
 
