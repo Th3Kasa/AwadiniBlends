@@ -27,7 +27,7 @@ interface OrderRow {
   status: string;
 }
 
-const DAVID_EMAIL = "contact.basemmorkos@gmail.com";
+const DAVID_EMAIL = "contact.awadini@gmail.com";
 const DAVID_NAME = "David";
 
 export async function POST(
