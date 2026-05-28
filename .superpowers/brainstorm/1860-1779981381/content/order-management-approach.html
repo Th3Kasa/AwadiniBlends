@@ -1,0 +1,151 @@
+<h2>Order Management — Which approach feels right?</h2>
+<p class="subtitle">How should order fulfillment controls appear in your admin dashboard?</p>
+
+<div class="cards">
+
+  <!-- Option A: Inline status badges + dropdown -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#faf8f5;padding:16px;border-radius:8px;font-family:system-ui,sans-serif;">
+      <div style="background:white;border:1px solid rgba(61,35,20,0.1);border-radius:10px;overflow:hidden;font-size:12px;">
+        <div style="padding:10px 14px;background:#f9f9f7;border-bottom:1px solid rgba(61,35,20,0.08);display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:#3d2314;font-size:11px;">RECENT ORDERS</strong>
+        </div>
+        <!-- Order row -->
+        <div style="padding:12px 14px;border-bottom:1px solid rgba(61,35,20,0.06);">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+            <div>
+              <div style="font-weight:600;color:#3d2314;font-size:12px;">Sarah Johnson</div>
+              <div style="color:#888;font-size:10px;margin-top:1px;">sarah@example.com · 0412 345 678</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="color:#c9a86c;font-weight:700;font-size:12px;">A$34.10</div>
+              <!-- Status badge + dropdown inline -->
+              <select style="margin-top:4px;font-size:10px;border:1px solid rgba(61,35,20,0.2);border-radius:4px;padding:2px 4px;background:white;color:#3d2314;cursor:pointer;">
+                <option>⏳ Pending</option>
+                <option selected>📦 Fulfilled</option>
+                <option>❌ Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span style="background:rgba(201,168,108,0.15);color:#3d2314;font-size:10px;padding:2px 7px;border-radius:20px;">2× Strawberry Rose</span>
+            <span style="background:rgba(201,168,108,0.15);color:#3d2314;font-size:10px;padding:2px 7px;border-radius:20px;">1× Oud Noir</span>
+          </div>
+        </div>
+        <!-- Another order -->
+        <div style="padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+            <div>
+              <div style="font-weight:600;color:#3d2314;font-size:12px;">Ahmed Al-Rashid</div>
+              <div style="color:#888;font-size:10px;margin-top:1px;">ahmed@example.com · 0411 222 333</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="color:#c9a86c;font-weight:700;font-size:12px;">A$22.05</div>
+              <select style="margin-top:4px;font-size:10px;border:1px solid rgba(61,35,20,0.2);border-radius:4px;padding:2px 4px;background:white;color:#3d2314;cursor:pointer;">
+                <option selected>⏳ Pending</option>
+                <option>📦 Fulfilled</option>
+                <option>❌ Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <span style="background:rgba(201,168,108,0.15);color:#3d2314;font-size:10px;padding:2px 7px;border-radius:20px;">1× Rose Oud</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Inline Status Dropdown</h3>
+      <p>Status lives right on the order card as a dropdown. Change it in one click. Simple, compact, always visible. Best for low volume.</p>
+    </div>
+  </div>
+
+  <!-- Option B: Shopify-style table with action buttons -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#faf8f5;padding:16px;border-radius:8px;font-family:system-ui,sans-serif;">
+      <div style="background:white;border:1px solid rgba(61,35,20,0.1);border-radius:10px;overflow:hidden;font-size:11px;">
+        <div style="padding:10px 14px;background:#f9f9f7;border-bottom:1px solid rgba(61,35,20,0.08);display:grid;grid-template-columns:2fr 1fr 1fr 1fr 80px;gap:8px;font-size:10px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">
+          <span>Customer</span><span>Items</span><span>Total</span><span>Status</span><span>Action</span>
+        </div>
+        <div style="padding:10px 14px;border-bottom:1px solid rgba(61,35,20,0.05);display:grid;grid-template-columns:2fr 1fr 1fr 1fr 80px;gap:8px;align-items:center;">
+          <div>
+            <div style="font-weight:600;color:#3d2314;">Sarah Johnson</div>
+            <div style="color:#888;font-size:10px;">sarah@example.com</div>
+          </div>
+          <div style="color:#3d2314;">3 items</div>
+          <div style="color:#c9a86c;font-weight:700;">A$34.10</div>
+          <div><span style="background:#d1fae5;color:#065f46;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;">Fulfilled</span></div>
+          <div style="display:flex;gap:4px;">
+            <button style="background:#3d2314;color:white;border:none;border-radius:4px;padding:3px 7px;font-size:10px;cursor:pointer;">✓</button>
+            <button style="background:#fee2e2;color:#991b1b;border:none;border-radius:4px;padding:3px 7px;font-size:10px;cursor:pointer;">✕</button>
+          </div>
+        </div>
+        <div style="padding:10px 14px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr 80px;gap:8px;align-items:center;">
+          <div>
+            <div style="font-weight:600;color:#3d2314;">Ahmed Al-Rashid</div>
+            <div style="color:#888;font-size:10px;">ahmed@example.com</div>
+          </div>
+          <div style="color:#3d2314;">1 item</div>
+          <div style="color:#c9a86c;font-weight:700;">A$22.05</div>
+          <div><span style="background:#fef3c7;color:#92400e;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;">Pending</span></div>
+          <div style="display:flex;gap:4px;">
+            <button style="background:#3d2314;color:white;border:none;border-radius:4px;padding:3px 7px;font-size:10px;cursor:pointer;">✓</button>
+            <button style="background:#fee2e2;color:#991b1b;border:none;border-radius:4px;padding:3px 7px;font-size:10px;cursor:pointer;">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Table with Status Badges + Action Buttons</h3>
+      <p>Shopify-style table. Status shown as a coloured badge. Tick and cross buttons to mark fulfilled or cancelled. Clean at a glance.</p>
+    </div>
+  </div>
+
+  <!-- Option C: Expandable order cards with full action panel -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#faf8f5;padding:16px;border-radius:8px;font-family:system-ui,sans-serif;">
+      <div style="background:white;border:1px solid rgba(61,35,20,0.1);border-radius:10px;overflow:hidden;font-size:12px;">
+        <!-- Collapsed order -->
+        <div style="padding:12px 14px;border-bottom:1px solid rgba(61,35,20,0.08);display:flex;justify-content:space-between;align-items:center;opacity:0.5;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="background:#d1fae5;color:#065f46;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;">Fulfilled</span>
+            <span style="color:#3d2314;font-weight:600;font-size:12px;">Sarah Johnson</span>
+            <span style="color:#888;font-size:10px;">3 items · A$34.10</span>
+          </div>
+          <span style="color:#888;font-size:14px;">›</span>
+        </div>
+        <!-- Expanded order -->
+        <div style="border-bottom:1px solid rgba(61,35,20,0.08);">
+          <div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;background:#fffdf9;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="background:#fef3c7;color:#92400e;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;">⏳ Pending</span>
+              <span style="color:#3d2314;font-weight:600;font-size:12px;">Ahmed Al-Rashid</span>
+              <span style="color:#888;font-size:10px;">1 item · A$22.05</span>
+            </div>
+            <span style="color:#c9a86c;font-size:14px;font-weight:bold;">▾</span>
+          </div>
+          <!-- Expanded detail -->
+          <div style="padding:0 14px 12px;background:#fffdf9;border-top:1px solid rgba(61,35,20,0.05);">
+            <div style="font-size:11px;color:#888;margin-bottom:6px;">123 Main St, Sydney NSW 2000 · ahmed@example.com</div>
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <span style="background:rgba(201,168,108,0.15);color:#3d2314;font-size:10px;padding:2px 7px;border-radius:20px;">1× Rose Oud</span>
+              <span style="background:#fffbeb;color:#b45309;font-size:10px;padding:2px 7px;border-radius:20px;">🎁 Green Apple (free gift)</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button style="background:#3d2314;color:white;border:none;border-radius:6px;padding:6px 14px;font-size:11px;font-weight:600;cursor:pointer;">Mark Fulfilled</button>
+              <button style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:6px;padding:6px 14px;font-size:11px;font-weight:600;cursor:pointer;">Cancel Order</button>
+              <button style="background:white;color:#3d2314;border:1px solid rgba(61,35,20,0.2);border-radius:6px;padding:6px 14px;font-size:11px;cursor:pointer;">Resend Email</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Expandable Cards with Full Action Panel</h3>
+      <p>Orders collapse by default. Click to expand and see full details + action buttons including "Resend Email". Most room to grow.</p>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:24px;">Click your preferred layout, then tell me in the terminal. I'd recommend <strong>C</strong> — it scales best and the "Resend Email" button solves your immediate problem too.</p>

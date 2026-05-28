@@ -19,7 +19,10 @@
       "Bash(powershell -Command \"Test-Path 'C:\\\\Users\\\\hanan\\\\AppData\\\\Roaming\\\\nvm'; Test-Path 'C:\\\\nvm'; Test-Path 'C:\\\\nodejs'\")",
       "Bash(ls \"C:\\\\Users\\\\hanan\\\\OneDrive\\\\Documents\\\\Awadini\\\\.env\"*)",
       "Bash(powershell -Command \"Get-Content 'C:\\\\Users\\\\hanan\\\\OneDrive\\\\Documents\\\\Awadini\\\\.gitignore'\")",
-      "Bash(powershell -Command \"Test-Path 'C:\\\\Users\\\\hanan\\\\OneDrive\\\\Documents\\\\Awadini\\\\.env.local'\")"
+      "Bash(powershell -Command \"Test-Path 'C:\\\\Users\\\\hanan\\\\OneDrive\\\\Documents\\\\Awadini\\\\.env.local'\")",
+      "Bash(rtk git *)",
+      "Skill(output-skill)",
+      "Skill(output-skill:*)"
     ]
   }
 }

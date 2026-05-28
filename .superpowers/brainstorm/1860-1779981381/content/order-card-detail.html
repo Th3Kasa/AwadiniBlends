@@ -1,0 +1,105 @@
+<h2>Order Card — Final Design</h2>
+<p class="subtitle">Here's exactly what each order will look like collapsed and expanded. Click around to get a feel for it.</p>
+
+<div class="mockup">
+  <div class="mockup-header">Admin Dashboard — Recent Orders</div>
+  <div class="mockup-body" style="font-family:system-ui,sans-serif;font-size:13px;padding:0;">
+
+    <!-- FULFILLED order (collapsed) -->
+    <div style="border-bottom:1px solid rgba(61,35,20,0.08);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:white;" onclick="this.style.opacity=this.style.opacity=='0.6'?'1':'0.6'">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="background:#d1fae5;color:#065f46;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;">✓ Fulfilled</span>
+        <span style="color:#3d2314;font-weight:600;">Sarah Johnson</span>
+        <span style="color:#888;font-size:12px;">3 items · A$34.10 · Square</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="color:#888;font-size:11px;">28 May 2026, 11:32 am</span>
+        <span style="color:#c9a86c;font-size:15px;">›</span>
+      </div>
+    </div>
+
+    <!-- PENDING order (expanded) -->
+    <div style="border-bottom:1px solid rgba(61,35,20,0.08);background:#fffdf9;">
+      <!-- Header row -->
+      <div style="padding:14px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="background:#fef3c7;color:#92400e;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;">⏳ Pending</span>
+          <span style="color:#3d2314;font-weight:600;">Ahmed Al-Rashid</span>
+          <span style="color:#888;font-size:12px;">1 item · A$22.05 · PayPal</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="color:#888;font-size:11px;">29 May 2026, 1:08 am</span>
+          <span style="color:#c9a86c;font-size:15px;font-weight:bold;">▾</span>
+        </div>
+      </div>
+
+      <!-- Expanded body -->
+      <div style="padding:0 20px 18px;border-top:1px solid rgba(61,35,20,0.06);">
+
+        <!-- Two columns: customer info + order items -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;margin-bottom:16px;">
+          <div>
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#888;margin-bottom:6px;">Customer</div>
+            <div style="color:#3d2314;font-weight:600;margin-bottom:2px;">Ahmed Al-Rashid</div>
+            <div style="color:#2563eb;font-size:12px;margin-bottom:2px;">ahmed@example.com</div>
+            <div style="color:#2563eb;font-size:12px;">0411 222 333</div>
+          </div>
+          <div>
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#888;margin-bottom:6px;">Ship To</div>
+            <div style="color:#3d2314;font-size:12px;line-height:1.6;">
+              123 Main Street<br>Sydney NSW 2000<br><strong>Australia</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Items -->
+        <div style="margin-bottom:16px;">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#888;margin-bottom:8px;">Items to Prepare</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span style="background:rgba(201,168,108,0.15);color:#3d2314;font-size:12px;padding:4px 10px;border-radius:20px;">1× Rose Oud</span>
+            <span style="background:#fffbeb;color:#b45309;font-size:12px;padding:4px 10px;border-radius:20px;">🎁 Green Apple (free gift)</span>
+            <span style="background:rgba(61,35,20,0.05);color:#888;font-size:12px;padding:4px 10px;border-radius:20px;">Free shipping</span>
+          </div>
+        </div>
+
+        <!-- Financials -->
+        <div style="background:rgba(61,35,20,0.03);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;display:flex;gap:24px;">
+          <div><span style="color:#888;">Subtotal</span> <strong style="color:#3d2314;margin-left:6px;">A$12.00</strong></div>
+          <div><span style="color:#888;">Shipping</span> <strong style="color:#3d2314;margin-left:6px;">Free</strong></div>
+          <div><span style="color:#888;">Fee</span> <strong style="color:#3d2314;margin-left:6px;">A$1.05</strong></div>
+          <div><span style="color:#888;">Total</span> <strong style="color:#c9a86c;margin-left:6px;font-size:13px;">A$22.05</strong></div>
+        </div>
+
+        <!-- Action buttons -->
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button style="background:#3d2314;color:white;border:none;border-radius:8px;padding:8px 18px;font-size:12px;font-weight:600;cursor:pointer;">✓ Mark Fulfilled</button>
+          <button style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:8px;padding:8px 18px;font-size:12px;font-weight:600;cursor:pointer;">✕ Cancel Order</button>
+          <div style="width:1px;height:24px;background:rgba(61,35,20,0.12);margin:0 4px;"></div>
+          <button style="background:white;color:#3d2314;border:1px solid rgba(61,35,20,0.2);border-radius:8px;padding:8px 18px;font-size:12px;cursor:pointer;">↩ Resend to Customer</button>
+          <button style="background:white;color:#3d2314;border:1px solid rgba(61,35,20,0.2);border-radius:8px;padding:8px 18px;font-size:12px;cursor:pointer;">↩ Resend to David</button>
+        </div>
+
+        <!-- Payment ref -->
+        <div style="margin-top:12px;font-size:11px;color:#bbb;">Ref: paypal_abc123xyz · 29 May 2026, 1:08 am</div>
+      </div>
+    </div>
+
+    <!-- CANCELLED order (collapsed) -->
+    <div style="padding:14px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:white;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="background:#fee2e2;color:#991b1b;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;">✕ Cancelled</span>
+        <span style="color:#3d2314;font-weight:600;opacity:0.5;">Omar Khalil</span>
+        <span style="color:#888;font-size:12px;opacity:0.5;">2 items · A$28.05 · Square</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="color:#888;font-size:11px;">27 May 2026, 9:14 pm</span>
+        <span style="color:#c9a86c;font-size:15px;">›</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:20px;">
+  Statuses: <strong style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:12px;">⏳ Pending</strong> → <strong style="background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:12px;">✓ Fulfilled</strong> · <strong style="background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:12px;">✕ Cancelled</strong> at any time. Two separate resend buttons — one for the customer receipt, one for David's notification.
+</p>
