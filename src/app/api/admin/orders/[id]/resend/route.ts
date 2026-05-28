@@ -90,11 +90,16 @@ export async function POST(
     unitPrice: i.price_cents / 100,
   }));
 
+  const shippingCents = Number(order.shipping_cents);
+  const subtotalCents = Number(order.subtotal_cents);
+  const totalCents = Number(order.total_cents);
+  const feeCents = Number(order.fee_cents);
+
   const shippingSource: ShippingSource =
-    order.shipping_cents === 0 ? "bundle_free" : "calculated";
-  const shippingCostDollars = order.shipping_cents / 100;
-  const subtotalDollars = order.subtotal_cents / 100;
-  const grandTotalDollars = order.total_cents / 100;
+    shippingCents === 0 ? "bundle_free" : "calculated";
+  const shippingCostDollars = shippingCents / 100;
+  const subtotalDollars = subtotalCents / 100;
+  const grandTotalDollars = totalCents / 100;
 
   const sent: string[] = [];
 
@@ -118,9 +123,9 @@ export async function POST(
           lineItems,
           shippingCost: shippingCostDollars,
           shippingSource,
-          shippingCents: order.shipping_cents,
-          serviceFeeCents: order.fee_cents,
-          grandTotalCents: order.total_cents,
+          shippingCents,
+          serviceFeeCents: feeCents,
+          grandTotalCents: totalCents,
           paymentId: order.payment_id,
         });
         subject = "Your Awadini order is confirmed ✓";
