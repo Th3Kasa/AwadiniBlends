@@ -8,6 +8,26 @@ type OrderMetrics = {
   aov: number;
 };
 
+type Order = {
+  id: number;
+  payment_id: string;
+  payment_method: string;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string;
+  address_line1: string;
+  address_line2?: string;
+  city: string;
+  state: string;
+  postcode: string;
+  items: { name: string; quantity: number; unitPrice: number }[];
+  subtotal_cents: number;
+  shipping_cents: number;
+  fee_cents: number;
+  total_cents: number;
+  created_at: string;
+};
+
 type Stats = {
   visitors: {
     live: number;
@@ -104,6 +124,7 @@ export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [wrongPw, setWrongPw] = useState(false);
   const [stats, setStats] = useState<Stats | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [period, setPeriod] = useState<Period>("month");
   const [loading, setLoading] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
@@ -129,6 +150,16 @@ export default function AdminPage() {
       }
       const data = await res.json();
       setStats(data);
+
+      // Fetch recent orders
+      const ordersRes = await fetch("/api/admin/orders", {
+        headers: { "x-admin-secret": k },
+      });
+      if (ordersRes.ok) {
+        const ordersData = await ordersRes.json();
+        setOrders(ordersData.orders ?? []);
+      }
+
       setAuthed(true);
       setLastUpdated(new Date());
       sessionStorage.setItem("aw_admin_key", k);
@@ -240,7 +271,7 @@ export default function AdminPage() {
     );
   }
 
-  const orders = getOrders();
+  const periodOrders = getOrders();
   const visitors = getVisitors();
   const conversion = getConversion();
 
@@ -356,13 +387,13 @@ export default function AdminPage() {
             />
             <MetricCard
               label="Avg Order Value"
-              value={fmt(orders.aov)}
+              value={fmt(periodOrders.aov)}
               sub={`${PERIOD_LABELS[period]} • AUD`}
               accent
             />
             <MetricCard
               label="Total Orders"
-              value={fmtNum(orders.count)}
+              value={fmtNum(periodOrders.count)}
               sub={`${PERIOD_LABELS[period]}`}
             />
           </div>
@@ -376,7 +407,7 @@ export default function AdminPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <MetricCard
               label="Total Revenue"
-              value={fmt(orders.revenue)}
+              value={fmt(periodOrders.revenue)}
               sub={`${PERIOD_LABELS[period]} • AUD`}
               accent
             />
@@ -458,6 +489,63 @@ export default function AdminPage() {
                   ))}
                 </tbody>
               </table>
+            )}
+          </div>
+        </section>
+
+        {/* Recent Orders */}
+        <section>
+          <h2 className="text-xs font-semibold uppercase tracking-widest mb-4" style={{ color: "#3d2314", opacity: 0.4 }}>
+            Recent Orders
+          </h2>
+          <div className="bg-white rounded-xl shadow-sm overflow-hidden" style={{ border: "1px solid rgba(61,35,20,0.1)" }}>
+            {orders.length === 0 ? (
+              <div className="px-6 py-10 text-center text-sm" style={{ color: "#3d2314", opacity: 0.4 }}>
+                No orders yet.
+              </div>
+            ) : (
+              <div className="divide-y" style={{ divideColor: "rgba(61,35,20,0.06)" }}>
+                {orders.map((order) => (
+                  <div key={order.id} className="px-6 py-5 flex flex-col gap-2">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="font-semibold text-sm" style={{ color: "#3d2314" }}>{order.customer_name}</p>
+                        <p className="text-xs mt-0.5" style={{ color: "#3d2314", opacity: 0.55 }}>
+                          <a href={`mailto:${order.customer_email}`} className="underline">{order.customer_email}</a>
+                          {order.customer_phone && <> · {order.customer_phone}</>}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="font-bold text-sm" style={{ color: "#c9a86c" }}>
+                          A${(order.total_cents / 100).toFixed(2)}
+                        </p>
+                        <p className="text-xs mt-0.5 capitalize" style={{ color: "#3d2314", opacity: 0.45 }}>
+                          {order.payment_method}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-xs" style={{ color: "#3d2314", opacity: 0.55 }}>
+                      {order.address_line1}{order.address_line2 ? `, ${order.address_line2}` : ""}, {order.city} {order.state} {order.postcode}
+                    </div>
+                    <div className="flex flex-wrap gap-2 mt-1">
+                      {order.items?.map((item, i) => (
+                        <span key={i} className="text-xs px-2 py-1 rounded-full" style={{ backgroundColor: "rgba(201,168,108,0.12)", color: "#3d2314" }}>
+                          {item.quantity}× {item.name}
+                        </span>
+                      ))}
+                      {order.shipping_cents === 0 && (
+                        <span className="text-xs px-2 py-1 rounded-full" style={{ backgroundColor: "rgba(61,35,20,0.06)", color: "#3d2314", opacity: 0.6 }}>
+                          Free shipping
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs mt-1" style={{ color: "#3d2314", opacity: 0.35 }}>
+                      {new Date(order.created_at).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" })}
+                      {" · "}Ref: {order.payment_id}
+                    </p>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </section>
