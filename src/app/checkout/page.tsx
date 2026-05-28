@@ -367,6 +367,15 @@ export default function CheckoutPage() {
               </div>
             </div>
 
+            {/* Local pickup notice */}
+            <p className="text-sm text-stone-500 mt-4">
+              Prefer local pickup? DM us on{" "}
+              <a href="https://instagram.com/awadinifragrance" target="_blank" rel="noopener noreferrer" className="text-amber-700 underline">Instagram</a>
+              {" "}or{" "}
+              <a href="https://tiktok.com/@awadinifragrance" target="_blank" rel="noopener noreferrer" className="text-amber-700 underline">TikTok</a>
+              {" "}to arrange collection in Liverpool NSW — no shipping cost.
+            </p>
+
             {/* Payment */}
             <div className="flex items-center gap-3 mb-2 px-1">
               <StepBadge n={2} />
@@ -473,12 +482,12 @@ export default function CheckoutPage() {
                 {/* Local pickup note */}
                 <div className="rounded-md bg-mahogany/5 border border-mahogany/10 px-3 py-2.5 text-xs text-mahogany/70 leading-relaxed">
                   <span className="font-medium text-mahogany">Prefer local pickup?</span> DM us on{" "}
-                  <a href="https://www.instagram.com/awadini.au" target="_blank" rel="noopener noreferrer"
+                  <a href="https://instagram.com/awadinifragrance" target="_blank" rel="noopener noreferrer"
                     className="text-gold hover:underline font-medium">Instagram</a>{" "}
                   or{" "}
-                  <a href="https://www.tiktok.com/@awadini.au" target="_blank" rel="noopener noreferrer"
+                  <a href="https://tiktok.com/@awadinifragrance" target="_blank" rel="noopener noreferrer"
                     className="text-gold hover:underline font-medium">TikTok</a>{" "}
-                  to arrange collection in Sydney — no shipping cost.
+                  to arrange collection in Liverpool NSW — no shipping cost.
                 </div>
 
                 {/* Shipping row */}
