@@ -49,7 +49,7 @@ export async function sendBrevoEmail({
 
   if (!res.ok) {
     const errText = await res.text();
-    return { ok: false, error: errText };
+    return { ok: false, error: `HTTP ${res.status}: ${errText}` };
   }
 
   const { messageId } = await res.json().catch(() => ({}));
@@ -115,7 +115,7 @@ export function buildCustomerEmail({
           <h2 style="margin:0 0 12px;font-size:20px;color:#f5f0e8;font-weight:400;">Order Confirmed ✓</h2>
           <p style="margin:0;color:#f5f0e8;opacity:0.6;font-size:14px;line-height:1.6;">
             Thank you, ${firstName}! Your order has been received and payment confirmed.<br>
-            We'll dispatch your fragrances shortly shortly.
+            We'll dispatch your fragrances shortly.
           </p>
         </td></tr>
         <tr><td style="padding:24px 32px;">
@@ -399,7 +399,7 @@ export function buildDavidEmail({
       <tr><td style="padding:20px 32px;text-align:center;">
         <p style="margin:0;font-size:12px;color:#9ca3af;">
           Payment ID: ${paymentId}<br>
-          Subtotal A$${subtotal.toFixed(2)} — Dispatched shortly 2170
+          Subtotal A$${subtotal.toFixed(2)}
         </p>
       </td></tr>
     </table>

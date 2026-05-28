@@ -117,10 +117,10 @@ export async function POST(
       if (result.ok) {
         sent.push("customer");
       } else {
-        console.error("[resend] customer email failed:", result.error);
+        console.error("[resend] customer email failed:", JSON.stringify(result.error));
       }
     } catch (err) {
-      console.error("[resend] customer email error:", err);
+      console.error("[resend] customer email error:", err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -145,10 +145,10 @@ export async function POST(
       if (result.ok) {
         sent.push("david");
       } else {
-        console.error("[resend] david email failed:", result.error);
+        console.error("[resend] david email failed:", JSON.stringify(result.error));
       }
     } catch (err) {
-      console.error("[resend] david email error:", err);
+      console.error("[resend] david email error:", err instanceof Error ? err.message : String(err));
     }
   }
 
