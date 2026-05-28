@@ -115,7 +115,7 @@ export function buildCustomerEmail({
           <h2 style="margin:0 0 12px;font-size:20px;color:#f5f0e8;font-weight:400;">Order Confirmed ✓</h2>
           <p style="margin:0;color:#f5f0e8;opacity:0.6;font-size:14px;line-height:1.6;">
             Thank you, ${firstName}! Your order has been received and payment confirmed.<br>
-            We'll dispatch your fragrances from Liverpool NSW shortly.
+            We'll dispatch your fragrances shortly shortly.
           </p>
         </td></tr>
         <tr><td style="padding:24px 32px;">
@@ -154,7 +154,7 @@ export function buildCustomerEmail({
         <tr><td style="background:#1a1a1a;padding:24px 32px;text-align:center;border-top:1px solid #2a2a2a;">
           <p style="margin:0;font-size:12px;color:#f5f0e8;opacity:0.35;line-height:1.6;">
             Questions? Reply to this email and we'll get back to you.<br>
-            © Awadini Fragrance Blends · Liverpool NSW 2170 · Australia
+            © Awadini Fragrance Blends · Australia
           </p>
         </td></tr>
       </table>
@@ -200,7 +200,7 @@ export function buildShippedEmail({
           <div style="font-size:40px;margin-bottom:12px;">🚚</div>
           <h2 style="margin:0 0 12px;font-size:20px;color:#f5f0e8;font-weight:400;">Your order is on its way!</h2>
           <p style="margin:0;color:#f5f0e8;opacity:0.6;font-size:14px;line-height:1.6;">
-            Great news, ${firstName}! Your fragrances have been packed and are heading your way from Liverpool NSW.
+            Great news, ${firstName}! Your fragrances have been packed and are heading your way shortly.
           </p>
         </td></tr>
         <tr><td style="padding:32px;text-align:center;border-bottom:1px solid #2a2a2a;">
@@ -225,7 +225,7 @@ export function buildShippedEmail({
         <tr><td style="background:#1a1a1a;padding:24px 32px;text-align:center;border-top:1px solid #2a2a2a;">
           <p style="margin:0;font-size:12px;color:#f5f0e8;opacity:0.35;line-height:1.6;">
             Questions? Reply to this email and we'll get back to you.<br>
-            © Awadini Fragrance Blends · Liverpool NSW 2170 · Australia
+            © Awadini Fragrance Blends · Australia
           </p>
         </td></tr>
       </table>
@@ -269,7 +269,7 @@ export function buildPickupReadyEmail({
           <h2 style="margin:0 0 12px;font-size:20px;color:#f5f0e8;font-weight:400;">Your order is ready for pickup!</h2>
           <p style="margin:0;color:#f5f0e8;opacity:0.6;font-size:14px;line-height:1.6;">
             Great news, ${firstName}! Your fragrances are packed and ready for collection.<br>
-            DM us on Instagram or TikTok to arrange a pickup time in Liverpool NSW — it's free!
+            DM us on Instagram or TikTok to arrange a pickup time — it's free!
           </p>
         </td></tr>
         <tr><td style="padding:32px;text-align:center;border-bottom:1px solid #2a2a2a;">
@@ -291,7 +291,7 @@ export function buildPickupReadyEmail({
         <tr><td style="background:#1a1a1a;padding:24px 32px;text-align:center;border-top:1px solid #2a2a2a;">
           <p style="margin:0;font-size:12px;color:#f5f0e8;opacity:0.35;line-height:1.6;">
             Questions? Reply to this email and we'll get back to you.<br>
-            © Awadini Fragrance Blends · Liverpool NSW 2170 · Australia
+            © Awadini Fragrance Blends · Australia
           </p>
         </td></tr>
       </table>
@@ -353,7 +353,7 @@ export function buildDavidEmail({
     <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;">
       <tr><td style="background:#111827;padding:24px 32px;">
         <h1 style="margin:0;font-size:20px;color:#f9fafb;font-weight:600;">🧴 New Order Received</h1>
-        <p style="margin:6px 0 0;font-size:13px;color:#9ca3af;">Awadini Fragrance Blends — Liverpool NSW 2170</p>
+        <p style="margin:6px 0 0;font-size:13px;color:#9ca3af;">Awadini Fragrance Blends · Australia</p>
       </td></tr>
       <tr><td style="padding:24px 32px;border-bottom:1px solid #e5e7eb;">
         <p style="margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#6b7280;">Customer</p>
@@ -399,7 +399,7 @@ export function buildDavidEmail({
       <tr><td style="padding:20px 32px;text-align:center;">
         <p style="margin:0;font-size:12px;color:#9ca3af;">
           Payment ID: ${paymentId}<br>
-          Subtotal A$${subtotal.toFixed(2)} — Dispatched from Liverpool NSW 2170
+          Subtotal A$${subtotal.toFixed(2)} — Dispatched shortly 2170
         </p>
       </td></tr>
     </table>

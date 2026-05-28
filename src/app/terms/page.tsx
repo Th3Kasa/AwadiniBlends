@@ -49,7 +49,7 @@ export default function TermsPage() {
               <strong className="text-mahogany">
                 AWAD, DAVID MAHIR (Sole Trader)
               </strong>{" "}
-              · ABN 60 669 962 543 · Liverpool NSW 2170
+              · ABN 60 669 962 543
             </p>
           </div>
 
@@ -243,7 +243,7 @@ export default function TermsPage() {
               <p>AWAD, DAVID MAHIR (Sole Trader)</p>
               <p>Awadini Fragrance Blends</p>
               <p>ABN: 60 669 962 543</p>
-              <p>Liverpool, NSW 2170, Australia</p>
+              <p>Australia</p>
             </div>
           </TermsSection>
         </div>

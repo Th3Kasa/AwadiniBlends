@@ -220,7 +220,7 @@ export default function CheckoutPage() {
           <h1 className="font-sans font-bold text-2xl sm:text-3xl text-mahogany mb-3 tracking-wider uppercase">Order Placed</h1>
           {isPickup ? (
             <div className="text-mahogany/70 text-sm leading-7 mb-8 space-y-3">
-              <p>Thank you for your order! Your fragrances will be ready for collection in Liverpool NSW.</p>
+              <p>Thank you for your order! Your fragrances will be ready for collection.</p>
               <p>
                 DM us on{" "}
                 <a href="https://instagram.com/awadinifragrance" target="_blank" rel="noopener noreferrer" className="text-gold underline font-medium">Instagram</a>
@@ -413,7 +413,7 @@ export default function CheckoutPage() {
                 >
                   <span className="text-lg">🤝</span>
                   <span className="text-sm font-medium text-mahogany">Local Pickup <span className="text-gold font-semibold">Free</span></span>
-                  <span className="text-xs text-mahogany/50">Liverpool NSW</span>
+                  <span className="text-xs text-mahogany/50">Sydney area</span>
                 </button>
               </div>
               {isPickup && (
@@ -422,7 +422,7 @@ export default function CheckoutPage() {
                   <a href="https://instagram.com/awadinifragrance" target="_blank" rel="noopener noreferrer" className="text-gold font-medium hover:underline">Instagram</a>
                   {" "}or{" "}
                   <a href="https://tiktok.com/@awadinifragrance" target="_blank" rel="noopener noreferrer" className="text-gold font-medium hover:underline">TikTok</a>
-                  {" "}to arrange a pickup time in Liverpool NSW — we&apos;ll have your order ready and waiting.
+                  {" "}to arrange a pickup time — we&apos;ll have your order ready and waiting.
                 </div>
               )}
             </div>

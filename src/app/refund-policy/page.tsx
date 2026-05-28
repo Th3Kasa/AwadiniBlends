@@ -37,7 +37,7 @@ export default function RefundPolicyPage() {
               This Refund Policy applies to all purchases made from Awadini
               Fragrance Blends, operated by{" "}
               <strong className="text-mahogany">AWAD, DAVID MAHIR</strong> (Sole
-              Trader), ABN 60 669 962 543, Liverpool NSW 2170 (&ldquo;we&rdquo;,
+              Trader), ABN 60 669 962 543 (&ldquo;we&rdquo;,
               &ldquo;us&rdquo;, or &ldquo;our&rdquo;). Our rights and obligations
               are governed by the{" "}
               <em>Australian Consumer Law</em> (ACL), Schedule 2 of the{" "}
@@ -207,7 +207,7 @@ export default function RefundPolicyPage() {
               <p>AWAD, DAVID MAHIR (Sole Trader)</p>
               <p>Awadini Fragrance Blends</p>
               <p>ABN: 60 669 962 543</p>
-              <p>Liverpool, NSW 2170, Australia</p>
+              <p>Australia</p>
             </div>
           </PolicySection>
         </div>

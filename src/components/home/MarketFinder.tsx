@@ -21,7 +21,7 @@ const markets: MarketLocation[] = [
   },
   {
     name: "Westfield Liverpool — FlorisTea",
-    address: "Macquarie St, Liverpool NSW 2170",
+    address: "Macquarie St, Liverpool",
     schedule: "Available in-store",
     description:
       "Our fragrances are stocked at FlorisTea inside Westfield Liverpool. A convenient way to experience Awadini blends in South West Sydney.",
