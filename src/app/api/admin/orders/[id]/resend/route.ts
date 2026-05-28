@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import {
   buildCustomerEmail,
+  buildShippedEmail,
+  buildPickupReadyEmail,
   buildDavidEmail,
   sendBrevoEmail,
   ShippingSource,
@@ -25,6 +27,7 @@ interface OrderRow {
   fee_cents: number;
   total_cents: number;
   status: string;
+  tracking_number: string | null;
 }
 
 const DAVID_EMAIL = "contact.awadini@gmail.com";
@@ -58,7 +61,7 @@ export async function POST(
       customer_name, customer_email, customer_phone,
       address_line1, address_line2, city, state, postcode,
       items, subtotal_cents, shipping_cents, fee_cents, total_cents,
-      status
+      status, tracking_number
     FROM orders
     WHERE id = ${id}
   `) as OrderRow[];
@@ -97,20 +100,35 @@ export async function POST(
 
   if (target === "customer" || target === "both") {
     try {
-      const html = buildCustomerEmail({
-        customer,
-        lineItems,
-        shippingCost: shippingCostDollars,
-        shippingSource,
-        shippingCents: order.shipping_cents,
-        serviceFeeCents: order.fee_cents,
-        grandTotalCents: order.total_cents,
-        paymentId: order.payment_id,
-      });
+      let html: string;
+      let subject: string;
+
+      if (order.status === "fulfilled" && order.tracking_number) {
+        // Fulfilled via AusPost — send tracking email
+        html = buildShippedEmail({ customer, lineItems, trackingNumber: order.tracking_number });
+        subject = "Your Awadini order is on its way 🚚";
+      } else if (order.status === "fulfilled" && !order.tracking_number) {
+        // Fulfilled via local pickup
+        html = buildPickupReadyEmail({ customer, lineItems });
+        subject = "Your Awadini order is ready for pickup 📦";
+      } else {
+        // Pending — send order confirmation
+        html = buildCustomerEmail({
+          customer,
+          lineItems,
+          shippingCost: shippingCostDollars,
+          shippingSource,
+          shippingCents: order.shipping_cents,
+          serviceFeeCents: order.fee_cents,
+          grandTotalCents: order.total_cents,
+          paymentId: order.payment_id,
+        });
+        subject = "Your Awadini order is confirmed ✓";
+      }
 
       const result = await sendBrevoEmail({
         to: [{ email: order.customer_email, name: order.customer_name }],
-        subject: "Your Awadini order is confirmed ✓",
+        subject,
         html,
       });
 
@@ -138,7 +156,7 @@ export async function POST(
 
       const result = await sendBrevoEmail({
         to: [{ email: DAVID_EMAIL, name: DAVID_NAME }],
-        subject: `[Resend] 🧴 Order #${order.id} — ${order.customer_name}`,
+        subject: `🧴 Order #${order.id} — ${order.customer_name} — A$${grandTotalDollars.toFixed(2)}`,
         html,
       });
 
