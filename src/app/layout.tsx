@@ -28,7 +28,7 @@ const montserrat = Montserrat({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Awadini — Luxury Car Fragrance Oils | Handcrafted in Australia",
+    default: "Awadini — Luxury Car Fragrance Oils",
     template: "%s | Awadini",
   },
   description:
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     locale: "en_AU",
     siteName: "Awadini",
-    title: "Awadini — Luxury Car Fragrance Oils | Handcrafted in Australia",
+    title: "Awadini — Luxury Car Fragrance Oils",
     description:
       "Luxury car fragrance oils handcrafted in Sydney. Premium hanging diffuser oils poured to order — long-lasting scents for your vehicle.",
     images: [
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Awadini — Luxury Car Fragrance Oils | Handcrafted in Australia",
+    title: "Awadini — Luxury Car Fragrance Oils",
     description:
       "Luxury car fragrance oils handcrafted in Sydney, Australia. Premium hanging diffuser oils poured to order.",
     images: ["/images/favicon/android-chrome-512x512.png"],

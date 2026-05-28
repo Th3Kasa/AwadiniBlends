@@ -9,7 +9,7 @@ import { getAllProductRatings } from "@/lib/reviews";
 const SITE_URL = "https://awadini.vercel.app";
 
 export const metadata: Metadata = {
-  title: "Awadini — Luxury Car Fragrance Oils | Handcrafted in Australia",
+  title: "Awadini — Luxury Car Fragrance Oils",
   description:
     "Shop premium luxury car fragrance oils handcrafted in Sydney, Australia. Hanging diffuser oils, 8ml, poured to order. Ships Australia-wide.",
   alternates: {
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: SITE_URL,
-    title: "Awadini — Luxury Car Fragrance Oils | Handcrafted in Australia",
+    title: "Awadini — Luxury Car Fragrance Oils",
     description:
       "Shop premium luxury car fragrance oils handcrafted in Sydney. Hanging diffuser oils poured to order. Ships Australia-wide.",
     images: [
