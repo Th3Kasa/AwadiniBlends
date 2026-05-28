@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const rows = await sql<OrderRow[]>`
+  const rows = (await sql`
     SELECT
       id, payment_id, payment_method,
       customer_name, customer_email, customer_phone,
@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
     FROM orders
     ORDER BY created_at DESC
     LIMIT 50
-  `;
+  `) as OrderRow[];
 
   return NextResponse.json({ orders: rows });
 }
