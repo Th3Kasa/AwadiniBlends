@@ -21,7 +21,7 @@ interface OrderRow {
   city: string;
   state: string;
   postcode: string;
-  items: { name: string; quantity: number; price_cents: number }[];
+  items: { name: string; quantity: number; unitPrice?: number; price_cents?: number }[];
   subtotal_cents: number;
   shipping_cents: number;
   fee_cents: number;
@@ -87,7 +87,8 @@ export async function POST(
   const lineItems = rawItems.map((i) => ({
     name: i.name,
     quantity: Number(i.quantity),
-    unitPrice: Number(i.price_cents) / 100,
+    // items stored as unitPrice (dollars) by checkout route
+    unitPrice: i.unitPrice != null ? Number(i.unitPrice) : Number(i.price_cents) / 100,
   }));
 
   const shippingCents = Number(order.shipping_cents);
