@@ -15,6 +15,7 @@ export const CheckoutSchema = z.object({
     state:        z.string().min(2, "State is required").max(50),
     postcode:     z.string().regex(/^\d{4}$/, "Invalid Australian postcode"),
   }),
+  shippingMethod: z.enum(["standard", "pickup"]).optional().default("standard"),
   items: z
     .array(
       z.object({

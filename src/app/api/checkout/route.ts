@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { sourceId, customer, items } = parsed.data;
+  const { sourceId, customer, items, shippingMethod } = parsed.data;
 
   // Detect PayPal vs Square payment
   const isPayPal = sourceId?.startsWith("paypal:");
@@ -56,7 +56,11 @@ export async function POST(request: NextRequest) {
   let shippingSource: "auspost" | "bundle_free" | "calculated" = "bundle_free";
   let shippingService: string | undefined = undefined;
 
-  if (totalQty >= 3) {
+  if (shippingMethod === "pickup") {
+    shippingCost   = 0;
+    shippingSource = "pickup" as typeof shippingSource;
+    shippingService = "Local Pickup";
+  } else if (totalQty >= 3) {
     shippingCost   = 0;
     shippingSource = "bundle_free";
   } else {

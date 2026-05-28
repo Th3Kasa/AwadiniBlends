@@ -67,6 +67,7 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError]   = useState("");
   const [success, setSuccess]           = useState(false);
+  const [isPickup, setIsPickup]         = useState(false);
 
   // Shipping
   const [shippingQuote, setShippingQuote]     = useState<ShippingQuote | null>(null);
@@ -123,7 +124,7 @@ export default function CheckoutPage() {
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [form.postcode, form.state, totalQty, isBundleFree, fetchShipping]);
 
-  const shippingCost = shippingQuote?.cost ?? 0;
+  const shippingCost = isPickup ? 0 : (shippingQuote?.cost ?? 0);
   const serviceFee   = calculateServiceFee(subtotal + shippingCost);
   const total        = subtotal + shippingCost + serviceFee;
 
@@ -189,6 +190,7 @@ export default function CheckoutPage() {
           sourceId,
           customer: form,
           items: items.map((i) => ({ slug: i.scent.slug, quantity: i.quantity })),
+          shippingMethod: isPickup ? "pickup" : "standard",
         }),
       });
 
@@ -216,9 +218,22 @@ export default function CheckoutPage() {
             </svg>
           </div>
           <h1 className="font-sans font-bold text-2xl sm:text-3xl text-mahogany mb-3 tracking-wider uppercase">Order Placed</h1>
-          <p className="text-mahogany/70 text-sm leading-7 mb-8">
-            Thank you for your order. Your fragrances are being handcrafted just for you and will be dispatched within 1–2 business days.
-          </p>
+          {isPickup ? (
+            <div className="text-mahogany/70 text-sm leading-7 mb-8 space-y-3">
+              <p>Thank you for your order! Your fragrances will be ready for collection in Liverpool NSW.</p>
+              <p>
+                DM us on{" "}
+                <a href="https://instagram.com/awadinifragrance" target="_blank" rel="noopener noreferrer" className="text-gold underline font-medium">Instagram</a>
+                {" "}or{" "}
+                <a href="https://tiktok.com/@awadinifragrance" target="_blank" rel="noopener noreferrer" className="text-gold underline font-medium">TikTok</a>
+                {" "}to arrange a pickup time — we&apos;ll have your order ready and waiting.
+              </p>
+            </div>
+          ) : (
+            <p className="text-mahogany/70 text-sm leading-7 mb-8">
+              Thank you for your order. Your fragrances are being handcrafted just for you and will be dispatched within 1–2 business days.
+            </p>
+          )}
           <button onClick={() => router.push("/")} className="btn-outline">Continue Shopping</button>
         </div>
       </div>
@@ -367,18 +382,54 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* Local pickup notice */}
-            <p className="text-sm text-stone-500 mt-4">
-              Prefer local pickup? DM us on{" "}
-              <a href="https://instagram.com/awadinifragrance" target="_blank" rel="noopener noreferrer" className="text-amber-700 underline">Instagram</a>
-              {" "}or{" "}
-              <a href="https://tiktok.com/@awadinifragrance" target="_blank" rel="noopener noreferrer" className="text-amber-700 underline">TikTok</a>
-              {" "}to arrange collection in Liverpool NSW — no shipping cost.
-            </p>
+            {/* Delivery Method */}
+            <div className="rounded-xl border border-mahogany/15 bg-white/70 p-6 sm:p-8">
+              <div className="flex items-center gap-3 mb-5">
+                <StepBadge n={2} />
+                <h2 className="text-base font-medium text-mahogany">Delivery Method</h2>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsPickup(false)}
+                  className={`flex flex-col items-start gap-1.5 rounded-lg border p-4 text-left transition-all ${
+                    !isPickup
+                      ? "border-gold bg-gold/5 ring-1 ring-gold/30"
+                      : "border-mahogany/15 hover:border-mahogany/30"
+                  }`}
+                >
+                  <span className="text-lg">📦</span>
+                  <span className="text-sm font-medium text-mahogany">Ship to me</span>
+                  <span className="text-xs text-mahogany/50">Delivered via AusPost</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPickup(true)}
+                  className={`flex flex-col items-start gap-1.5 rounded-lg border p-4 text-left transition-all ${
+                    isPickup
+                      ? "border-gold bg-gold/5 ring-1 ring-gold/30"
+                      : "border-mahogany/15 hover:border-mahogany/30"
+                  }`}
+                >
+                  <span className="text-lg">🤝</span>
+                  <span className="text-sm font-medium text-mahogany">Local Pickup <span className="text-gold font-semibold">Free</span></span>
+                  <span className="text-xs text-mahogany/50">Liverpool NSW</span>
+                </button>
+              </div>
+              {isPickup && (
+                <div className="mt-4 rounded-lg bg-gold/5 border border-gold/20 px-4 py-3 text-sm text-mahogany/70 leading-relaxed">
+                  After placing your order, DM us on{" "}
+                  <a href="https://instagram.com/awadinifragrance" target="_blank" rel="noopener noreferrer" className="text-gold font-medium hover:underline">Instagram</a>
+                  {" "}or{" "}
+                  <a href="https://tiktok.com/@awadinifragrance" target="_blank" rel="noopener noreferrer" className="text-gold font-medium hover:underline">TikTok</a>
+                  {" "}to arrange a pickup time in Liverpool NSW — we&apos;ll have your order ready and waiting.
+                </div>
+              )}
+            </div>
 
             {/* Payment */}
             <div className="flex items-center gap-3 mb-2 px-1">
-              <StepBadge n={2} />
+              <StepBadge n={3} />
               <h2 className="text-base font-medium text-mahogany">Payment Details</h2>
             </div>
 
@@ -386,7 +437,7 @@ export default function CheckoutPage() {
               <SquarePaymentForm
                 onTokenReceived={handlePaymentToken}
                 isSubmitting={isSubmitting}
-                totalAmount={(isBundleFree || shippingQuote) ? total : subtotal + serviceFee}
+                totalAmount={(isPickup || isBundleFree || shippingQuote) ? total : subtotal + serviceFee}
               />
 
               {submitError && (
@@ -479,34 +530,28 @@ export default function CheckoutPage() {
                   <span>{formatCurrency(subtotal)}</span>
                 </div>
 
-                {/* Local pickup note */}
-                <div className="rounded-md bg-mahogany/5 border border-mahogany/10 px-3 py-2.5 text-xs text-mahogany/70 leading-relaxed">
-                  <span className="font-medium text-mahogany">Prefer local pickup?</span> DM us on{" "}
-                  <a href="https://instagram.com/awadinifragrance" target="_blank" rel="noopener noreferrer"
-                    className="text-gold hover:underline font-medium">Instagram</a>{" "}
-                  or{" "}
-                  <a href="https://tiktok.com/@awadinifragrance" target="_blank" rel="noopener noreferrer"
-                    className="text-gold hover:underline font-medium">TikTok</a>{" "}
-                  to arrange collection in Liverpool NSW — no shipping cost.
-                </div>
-
                 {/* Shipping row */}
                 <div className="flex justify-between items-start text-sm text-mahogany/60">
                   <div>
                     <span>Shipping</span>
-                    {shippingQuote?.service && (
+                    {!isPickup && shippingQuote?.service && (
                       <p className="text-xs text-mahogany/35 mt-0.5">{shippingQuote.service}</p>
                     )}
-                    {shippingQuote?.deliveryTime && (
+                    {!isPickup && shippingQuote?.deliveryTime && (
                       <p className="text-xs text-mahogany/35">{shippingQuote.deliveryTime}</p>
                     )}
                   </div>
 
-                  {/* Bundle — always free */}
-                  {isBundleFree ? (
+                  {isPickup ? (
                     <div className="text-right">
                       <span className="text-gold font-medium text-sm">Free</span>
-                      <p className="text-xs text-gold/50 mt-0.5">Bundle discount</p>                    </div>
+                      <p className="text-xs text-gold/50 mt-0.5">Local pickup</p>
+                    </div>
+                  ) : isBundleFree ? (
+                    <div className="text-right">
+                      <span className="text-gold font-medium text-sm">Free</span>
+                      <p className="text-xs text-gold/50 mt-0.5">Bundle discount</p>
+                    </div>
                   ) : shippingLoading ? (
                     <span className="flex items-center gap-1.5 text-mahogany/35 text-xs">
                       <span className="inline-block w-3 h-3 border border-gold/30 border-t-gold rounded-full animate-spin" />
@@ -536,7 +581,7 @@ export default function CheckoutPage() {
                 <div className="flex justify-between items-center pt-2.5 border-t border-mahogany/10">
                   <span className="text-sm font-medium text-mahogany">Total</span>
                   <span className="font-sans font-semibold text-2xl text-gold">
-                    {(isBundleFree || shippingQuote)
+                    {(isPickup || isBundleFree || shippingQuote)
                       ? formatCurrency(total)
                       : (
                         <>

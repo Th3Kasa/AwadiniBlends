@@ -1,6 +1,6 @@
 // src/lib/email.ts
 
-export type ShippingSource = "auspost" | "bundle_free" | "calculated";
+export type ShippingSource = "auspost" | "bundle_free" | "calculated" | "pickup";
 
 export interface OrderForEmail {
   customer_name: string;
@@ -89,7 +89,9 @@ export function buildCustomerEmail({
     .join("");
 
   const shippingLabel =
-    shippingSource === "bundle_free"
+    shippingSource === "pickup"
+      ? "Free — Local Pickup 🤝"
+      : shippingSource === "bundle_free"
       ? "Free — Bundle Discount 🎁"
       : shippingSource === "auspost"
       ? `A$${shippingCost.toFixed(2)} via Australia Post`
@@ -334,7 +336,9 @@ export function buildDavidEmail({
     .join("");
 
   const shippingLabel =
-    shippingSource === "bundle_free"
+    shippingSource === "pickup"
+      ? "FREE — Local Pickup 🤝"
+      : shippingSource === "bundle_free"
       ? "FREE — Bundle Discount 🎁"
       : shippingSource === "auspost"
       ? `A$${shippingCost.toFixed(2)} via AusPost${shippingService ? ` (${shippingService})` : ""}`
