@@ -504,7 +504,7 @@ export default function AdminPage() {
                 No orders yet.
               </div>
             ) : (
-              <div className="divide-y" style={{ divideColor: "rgba(61,35,20,0.06)" }}>
+              <div className="divide-y divide-stone-100">
                 {orders.map((order) => (
                   <div key={order.id} className="px-6 py-5 flex flex-col gap-2">
                     <div className="flex items-start justify-between gap-4">
