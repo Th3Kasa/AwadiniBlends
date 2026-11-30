@@ -45,37 +45,3 @@ Other scripts: `npm run build`, `npm run start` and `npm run lint`.
 The project needs credentials for Square, the database and email. They are not included in this repository.
 
 Built by Basem Morkos for Awadini Blends as a client project.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
