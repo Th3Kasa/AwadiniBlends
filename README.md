@@ -31,6 +31,8 @@ src/lib          Server helpers (database, Square, email, shipping, rate limitin
 src/store        Client state
 src/data         Static product data
 public           Images, icons and static assets
+docs/features    Feature history: spec and plan per shipped feature
+_archive         Dead material, never loaded
 ```
 
 ## Running locally
